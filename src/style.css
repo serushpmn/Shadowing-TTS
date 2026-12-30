@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@source './';
+@theme {
+  --color-ink: #182322;
+  --color-action: #00665c;
+}
+body {
+  background: #f8f8f5;
+  color: var(--color-ink);
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 4px;
+}
+.studio label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 0;
+}
+.studio select,
+.studio input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--color-action);
+}
+.studio select {
+  border: 1px solid #879492;
+  border-radius: 8px;
+  padding: 8px;
+  background: white;
+}
+.studio button,
+.studio a {
+  min-height: 44px;
+}
+.studio :disabled:is(select, button) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.editor {
+  overflow-wrap: anywhere;
+}
+.editor button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  padding: 8px 12px;
+  color: var(--color-action);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.editor button:hover:enabled {
+  background: #e8efeb;
+}
+.editor button.primary {
+  background: var(--color-action);
+  color: white;
+}
+.editor button.primary:hover:enabled {
+  background: #064c46;
+}
+.editor button.line {
+  width: 100%;
+  text-align: left;
+  gap: 14px;
+  border-radius: 0;
+  border-left: 4px solid transparent;
+  padding: 14px;
+  font-weight: 400;
+  border-bottom: 1px solid #e6ebe8;
+}
+.editor button.line[aria-current="true"] {
+  background: #dcf3ec;
+  border-left-color: var(--color-action);
+}
+.editor .line:focus-visible {
+  outline-offset: -4px;
+}

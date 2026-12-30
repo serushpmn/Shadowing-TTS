@@ -1,0 +1,153 @@
+.panel {
+  width: min(650px, 96vw);
+  margin: auto;
+  max-height: 92dvh;
+  background: #f8f8f5;
+  color: #182322;
+  padding: 26px;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+.panel::backdrop {
+  background: #102b28aa;
+}
+body:has(.panel[open]) {
+  overflow: hidden;
+}
+.panel header,
+.panel .filters,
+.exports summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.panel h2 {
+  font:
+    32px Georgia,
+    serif;
+}
+.panel h3 {
+  margin: 18px 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.panel .filters {
+  margin: 12px 0;
+}
+.panel .filters > * {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.panel label {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.panel input,
+.panel textarea,
+.panel select,
+.project-name {
+  width: 100%;
+  border: 1px solid #879492;
+  border-radius: 8px;
+  background: white;
+  padding: 10px;
+  min-height: 44px;
+  accent-color: #00665c;
+  font-weight: 400;
+}
+.panel button,
+.exports button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #00665c;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 8px;
+}
+.panel button:hover:enabled,
+.exports button:hover:enabled {
+  background: #dcf3ec;
+}
+.panel button.primary,
+.panel button.primary:hover:enabled {
+  background: #00665c;
+  color: white;
+  padding-inline: 20px;
+}
+.panel button:disabled {
+  opacity: 0.5;
+}
+.panel article {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  padding: 8px;
+  border-block-start: 1px solid #c3ceca;
+}
+.panel .project-title {
+  justify-content: start;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font:
+    19px Georgia,
+    serif;
+}
+.panel small {
+  grid-column: 1/-1;
+  color: #475956;
+  margin: 0 8px 8px;
+}
+.panel p,
+.exports p {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.panel [role="status"] {
+  margin-block: 10px;
+}
+.exports {
+  margin: 14px 0;
+  background: #fff;
+  border: 1px solid #b5c6c1;
+  border-radius: 10px;
+  padding: 0 16px;
+}
+.exports summary {
+  min-height: 48px;
+  color: #00665c;
+  justify-content: start;
+  cursor: pointer;
+  font-weight: 600;
+}
+.exports fieldset div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.exports fieldset div button:first-of-type {
+  margin-left: auto;
+}
+@media (max-width: 540px) {
+  .panel {
+    padding: 16px;
+  }
+  .panel h2 {
+    font-size: 24px;
+  }
+  main > header {
+    flex-wrap: wrap;
+  }
+  main > header nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

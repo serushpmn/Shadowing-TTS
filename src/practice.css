@@ -1,0 +1,180 @@
+.practice {
+  margin: auto;
+  width: min(760px, 96vw);
+  height: min(820px, 94dvh);
+  max-height: 96dvh;
+  background: #f8f8f5;
+  color: #182322;
+  border-radius: 20px;
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+}
+.practice[open] {
+  display: flex;
+  flex-direction: column;
+}
+.practice::backdrop {
+  background: #102b28aa;
+}
+body:has(.practice[open]) {
+  overflow: hidden;
+}
+.practice header,
+.practice .summary,
+.practice .meter,
+.practice .transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.practice header {
+  padding: 10px 24px;
+  color: #00665c;
+}
+.practice h2 {
+  flex: 1;
+  font-size: 21px;
+  font-weight: 650;
+}
+.practice button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #00665c;
+}
+.practice button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.practice button:enabled:hover {
+  background: #e5efeb;
+}
+.practice .setup {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0 24px 18px;
+  font-size: 14px;
+}
+.practice label {
+  flex: 1;
+  font-weight: 500;
+}
+.practice select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0 6px;
+  border: 1px solid #879492;
+  border-radius: 8px;
+  min-height: 44px;
+  background: white;
+}
+.practice .passage {
+  flex: 1;
+  min-height: 100px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  border-block: 1px solid #d5dfda;
+}
+.practice .passage button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  gap: 16px;
+  align-items: baseline;
+  padding: 18px 24px;
+  border-left: 4px solid transparent;
+  border-radius: 0;
+  outline-offset: -4px;
+}
+.practice [lang] {
+  font:
+    22px/1.55 Georgia,
+    serif;
+  color: #182322;
+  flex: 1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.practice .passage [aria-current="true"] {
+  border-color: #00665c;
+  background: #dcf3ec;
+}
+.practice .follow {
+  margin: auto;
+}
+.practice footer {
+  padding: 16px 26px;
+  background: #fff;
+}
+.practice .summary {
+  justify-content: space-between;
+  color: #00665c;
+}
+.practice [role="alert"] {
+  color: #a12532;
+}
+.practice .meter {
+  font-size: 14px;
+}
+.practice input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #00665c;
+  height: 44px;
+}
+.practice .transport {
+  justify-content: center;
+}
+.practice .listen,
+.practice .listen:enabled:hover {
+  background: #00665c;
+  color: white;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+}
+.practice .keys {
+  text-align: center;
+  font-size: 13px;
+  color: #475956;
+  margin-top: 12px;
+}
+@media (max-width: 550px) {
+  .practice {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .practice header,
+  .practice footer,
+  .practice .setup {
+    padding: 10px 14px;
+  }
+  .practice label {
+    flex: 1 1 36%;
+  }
+  .practice .keys {
+    display: none;
+  }
+  .practice .transport {
+    gap: 4px;
+  }
+  .practice .passage button {
+    padding: 12px;
+    gap: 8px;
+  }
+  .practice [lang] {
+    font-size: 19px;
+  }
+  .practice footer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}

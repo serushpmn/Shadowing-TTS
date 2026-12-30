@@ -1,0 +1,10 @@
+services:
+  speech:
+    image: hangrylabs/kokorotts:v1.0
+    ports:
+      - "127.0.0.1:7860:7860"
+    volumes:
+      - models:/app/persistent
+    restart: unless-stopped
+volumes:
+  models:
