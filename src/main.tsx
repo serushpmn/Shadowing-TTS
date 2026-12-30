@@ -38,28 +38,38 @@ function Workspace() {
     };
   }, [attempt]);
   return (
-    <main className="mx-auto max-w-3xl px-6 py-8">
-      <header className="flex items-center gap-2 text-xl font-bold">
-        <AudioLines aria-hidden className="text-action" />
-        EchoSpeak
-        <nav className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+    <main className="workspace mx-auto max-w-5xl px-5 py-5 sm:px-8 sm:py-8">
+      <header className="workspace-header flex items-center gap-3 text-xl font-bold">
+        <span className="brand-mark" aria-hidden>
+          <AudioLines />
+        </span>
+        <span className="brand-name">EchoSpeak</span>
+        <nav className="ml-auto flex items-center gap-2 text-sm">
           <span id="library-nav" />
           <button
-            className="min-h-11 text-action"
+            className="settings-button min-h-11 text-action"
             onClick={() => settings(true)}
           >
             Settings
           </button>
         </nav>
       </header>
-      <h1 className="mt-10 mb-5 font-serif text-4xl">Local workspace</h1>
-      <section className="flex flex-wrap items-center justify-between gap-6 border-y border-ink/20 py-6">
-        <span role="status" className="flex gap-3">
-          <Database aria-hidden className="text-action" />
-          {status}
+      <div className="workspace-heading">
+        <p>German pronunciation practice</p>
+        <h1>Local workspace</h1>
+      </div>
+      <section className="storage-status flex flex-wrap items-center justify-between gap-4">
+        <span role="status" className="storage-copy flex items-center gap-3">
+          <span className="storage-icon" aria-hidden>
+            <Database className="text-action" />
+          </span>
+          <span>
+            <small>Local storage</small>
+            <strong>{status}</strong>
+          </span>
         </span>
         <button
-          className="flex min-h-11 items-center gap-2 rounded-lg bg-action px-5 font-medium text-white hover:bg-teal-900"
+          className="refresh-storage flex min-h-11 items-center gap-2 rounded-lg px-5 font-medium"
           onClick={() => {
             setStatus("Checking storage…");
             setAttempt((x) => x + 1);

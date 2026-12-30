@@ -189,18 +189,27 @@
 }
 .workspace-modes {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
   flex-wrap: wrap;
-  margin-block: 16px;
+  margin-block: 4px 22px;
+  padding: 5px;
+  border: 1px solid #d2ddd8;
+  border-radius: 12px;
+  background: #edf3ef;
 }
 .workspace-modes button {
-  border-bottom: 2px solid transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
   min-height: 44px;
   padding: 8px 12px;
   color: var(--color-action);
 }
 .workspace-modes button[aria-pressed="true"] {
-  border-color: var(--color-action);
+  border-color: rgba(0, 102, 92, 0.16);
+  background: white;
+  box-shadow: 0 5px 14px rgba(37, 70, 62, 0.08);
   font-weight: 650;
 }
 @media (max-width: 480px) {

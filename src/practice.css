@@ -3,15 +3,18 @@
   width: min(760px, 96vw);
   height: min(820px, 94dvh);
   max-height: 96dvh;
-  background: #f8f8f5;
+  background: rgba(248, 250, 247, 0.98);
   color: #182322;
   border-radius: 20px;
+  border: 1px solid rgba(24, 35, 34, 0.14);
+  box-shadow: 0 24px 80px rgba(16, 43, 40, 0.24);
   overscroll-behavior: contain;
   font-variant-numeric: tabular-nums;
 }
 .practice[open] {
   display: flex;
   flex-direction: column;
+  animation: dialog-enter 220ms ease-out both;
 }
 .practice::backdrop {
   background: #102b28aa;
