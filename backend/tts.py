@@ -28,7 +28,7 @@ messages = {
     "UNSUPPORTED": "Unsupported speech settings.",
     "AUDIO": "Invalid audio returned by the engine.",
     "FAILED": "Speech generation failed. Please retry.",
-    "BUSY": "Another recording is in progress. Try again shortly.",
+    "BUSY": "Another audio operation is in progress. Try again shortly.",
     "INTERRUPTED": "Generation was interrupted. Please retry.",
     "STORAGE": "Recording could not be saved.",
     "MISSING": "Recording or job unavailable.",

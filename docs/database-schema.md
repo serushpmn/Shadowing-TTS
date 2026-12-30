@@ -1,5 +1,10 @@
 # SQLite logical schema
 
+Phase 6 uses the existing projects.deleted_at column for recoverable Trash.
+Restore clears it; permanent purge cascades metadata after file deletion. No
+Phase 6 migration was introduced. A populated 0001→head upgrade, metadata drift
+check and stopped-copy fixture restore are covered by test_hardening.py.
+
 Migration 0003 adds app_settings (a singleton identified by local, with
 validated JSON defaults) and nullable preferences.options. Project options
 store voice and format, practice controls and export silence. Existing

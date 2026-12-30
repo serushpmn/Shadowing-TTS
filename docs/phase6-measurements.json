@@ -1,0 +1,66 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.15.2",
+  "logicalCpus": 4,
+  "ramBytes": 8465182720,
+  "cpuThreads": 2,
+  "sampleIntervalSeconds": 0.1,
+  "scope": "Temporary data; real native CPU engine. No listening-quality assessment.",
+  "generations": [
+    {
+      "voice": "Victoria",
+      "repetition": 1,
+      "chars": 78,
+      "wallSeconds": 13.157,
+      "audioSeconds": 5.975,
+      "realTimeFactor": 2.202
+    },
+    {
+      "voice": "Victoria",
+      "repetition": 2,
+      "chars": 78,
+      "wallSeconds": 10.607,
+      "audioSeconds": 5.975,
+      "realTimeFactor": 1.775
+    },
+    {
+      "voice": "Martin",
+      "repetition": 1,
+      "chars": 78,
+      "wallSeconds": 17.743,
+      "audioSeconds": 5.225,
+      "realTimeFactor": 3.396
+    },
+    {
+      "voice": "Martin",
+      "repetition": 2,
+      "chars": 78,
+      "wallSeconds": 7.165,
+      "audioSeconds": 5.225,
+      "realTimeFactor": 1.371
+    }
+  ],
+  "engineReadinessSeconds": 31.153,
+  "ownedEngine": true,
+  "apiReadySeconds": 0.053,
+  "voices": [
+    "Victoria",
+    "Martin"
+  ],
+  "generationWallSeconds": 48.678,
+  "engineCpuSeconds": 67.625,
+  "engineCpuPercentOneCore": 138.9,
+  "largeInput": {
+    "chars": 20000,
+    "sentences": 290,
+    "analyzeSeconds": 0.212
+  },
+  "reopen100Seconds": 1.665,
+  "stagingFilesAfterGeneration": 0,
+  "diskBytesAfterGeneration": 2249392,
+  "benchmarkPeaks": {
+    "apiRssBytes": 121311232,
+    "engineRssBytes": 1437650944
+  },
+  "livePlaywrightExitCode": 0
+}

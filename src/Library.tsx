@@ -66,18 +66,44 @@ export function Library({
   const [sort, order] = useState<"updatedAt" | "createdAt">("updatedAt");
   const [message, msg] = useState("");
   const [draft, title] = useState("");
-  const [recordings, audio] =
-    useState<
-      {
-        id: string;
-        title: string;
-        format: string;
-        createdAt: string;
-        duration: number;
-        available: boolean;
-        kind: string;
-      }[]
-    >();
+  const [trash, setTrash] = useState<{ id: string; title: string }[]>([]);
+  const [working, setWorking] = useState(false);
+  async function trashAction(id: string, permanent = false) {
+    if (
+      permanent &&
+      !confirm(
+        "Permanently delete this project and its audio? This cannot be undone.",
+      )
+    )
+      return;
+    setWorking(true);
+    msg(permanent ? "Deleting permanently…" : "Restoring…");
+    try {
+      await write(
+        permanent ? "trash/" + id : "projects/" + id + "/restore",
+        {},
+        permanent ? "DELETE" : "POST",
+      );
+      setTrash(await list("trash"));
+      set(await list<Project>("projects"));
+      msg(permanent ? "Project permanently deleted." : "Project restored.");
+    } catch (e) {
+      msg((e as Error).message);
+    } finally {
+      setWorking(false);
+    }
+  }
+  const [recordings, audio] = useState<
+    {
+      id: string;
+      title: string;
+      format: string;
+      createdAt: string;
+      duration: number;
+      available: boolean;
+      kind: string;
+    }[]
+  >();
   const results = rows
     .filter((p) => p.title.toLocaleLowerCase().includes(q.toLocaleLowerCase()))
     .sort((a, b) => b[sort].localeCompare(a[sort]));
@@ -86,9 +112,7 @@ export function Library({
       if (remove) {
         if (
           !confirm(
-            "Delete “" +
-              p.title +
-              "” and all its saved recordings? This cannot be undone.",
+            "Delete “" + p.title + "” to Trash? You can restore it later.",
           )
         )
           return;
@@ -177,6 +201,39 @@ export function Library({
         ))}
         {!results.length && <p>No matching projects.</p>}
       </div>
+      <details
+        onToggle={(e) => {
+          if (e.currentTarget.open)
+            void list<{ id: string; title: string }>("trash")
+              .then(setTrash)
+              .catch((e) => msg(e.message));
+        }}
+      >
+        <summary className="cursor-pointer text-action">Trash</summary>
+        <p>
+          Deleted projects keep their audio until you permanently delete them.
+        </p>
+        {!trash.length && <p>Trash is empty.</p>}
+        {trash.map((p) => (
+          <article key={p.id}>
+            <span className="project-title">{p.title}</span>
+            <button
+              disabled={working}
+              aria-label={"Restore " + p.title}
+              onClick={() => void trashAction(p.id)}
+            >
+              Restore
+            </button>
+            <button
+              disabled={working}
+              aria-label={"Permanently delete " + p.title}
+              onClick={() => void trashAction(p.id, true)}
+            >
+              Delete permanently
+            </button>
+          </article>
+        ))}
+      </details>
       <label>
         New German project
         <textarea

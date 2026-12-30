@@ -100,7 +100,7 @@ class KokoroProvider:
             formats=available,
             synthesisRate=Rate(min=0.5, max=2, step=0.05),
             maxChars=settings.max_chars,
-            revision="native-v1.0",
+            revision="native-v1.0-phase6",
         )
 
     async def list_languages(self):

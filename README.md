@@ -2,6 +2,10 @@
 
 ### A private, local German shadowing and text-to-speech workspace
 
+Phase 6 is a release candidate, not a production-readiness certification.
+See the [QA and performance report](docs/phase6-report.md),
+[installation guide](docs/installation.md) and [known limitations](docs/known-limitations.md).
+
 EchoSpeak turns German text into reusable audio, sentence-by-sentence practice, and WAV or MP3 exports. It runs locally on Windows, keeps projects and recordings in SQLite, and is designed for repeatable language-shadowing sessions.
 
 <p>
@@ -40,7 +44,7 @@ All project data stays on the local machine. No browser filesystem access or clo
 - Exact source-text preservation
 - Editable sentence boundaries with add, split, merge, save, and cancel
 - Sentence-level clip regeneration
-- Cached sentence audio reuse across projects
+- Cached sentence audio reuse within each project
 - Mixed voice and speed settings preserved during exports
 - Missing or interrupted synthesis retries
 
@@ -59,7 +63,8 @@ All project data stays on the local machine. No browser filesystem access or clo
 
 ### Recommended: Windows launcher
 
-1. Install [Git](https://git-scm.com/) and [Python 3.12](https://www.python.org/downloads/).
+1. Install [Git](https://git-scm.com/), [Python 3.12](https://www.python.org/downloads/)
+   and Node.js/npm. Read [Windows installation](docs/installation.md) for validation limits.
 2. Clone the repository:
 
    ```powershell
@@ -67,17 +72,21 @@ All project data stays on the local machine. No browser filesystem access or clo
    cd Shadowing-TTS
    ```
 
-3. Set up the local CPU speech engine:
+3. Install the application, build the production UI and set up the CPU engine:
 
    ```powershell
    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   py -3.12 -m venv .venv
+   .venv\Scripts\python.exe -m pip install -r requirements.txt
+   npm.cmd ci
+   npm.cmd run build
    .\scripts\setup-cpu.ps1
    ```
 
 4. Double-click **Start EchoSpeak.bat**, or run:
 
    ```powershell
-   .\dev.ps1
+   & '.\Start EchoSpeak.bat'
    ```
 
 The launcher opens EchoSpeak in the default browser and keeps the local API running. Press **Ctrl+C** in the launcher window to stop it.
@@ -188,6 +197,9 @@ Common settings:
 | --- | --- |
 | `ECHO_DATA` | Managed database and audio directory |
 | `ECHO_TIMEOUT` | Speech synthesis timeout, from 1 to 600 seconds |
+| `ECHO_ENGINE_MODE` | `native` (default), `docker` or `external` |
+| `ECHO_STARTUP_TIMEOUT` | Engine readiness deadline, 5–600 seconds |
+| `ECHO_CPU_THREADS` | Native CPU inference thread cap, default 2 |
 
 The default synthesis timeout is 120 seconds. Keep timeouts conservative on slower Windows machines.
 
@@ -235,11 +247,25 @@ npm.cmd run test:live
 
 Live verification requires Edge and a running EchoSpeak instance. The live suites share a CPU worker and should be run sequentially.
 
+For isolated fixture browser tests, run `npm.cmd run test:e2e` after building.
+For temporary-data real-engine QA and resource measurements, see
+[testing instructions](docs/testing-strategy.md). Tests never establish listening quality.
+
 ---
 
 ## Project Guide
 
 Detailed design and implementation documentation lives in [`docs/`](docs/):
+
+- [Windows installation](docs/installation.md)
+- [Startup and shutdown](docs/windows-startup.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [TTS configuration](docs/tts-configuration.md)
+- [Data storage and backup](docs/data-backup.md)
+- [Known limitations](docs/known-limitations.md)
+- [Packaging and Tauri evaluation](docs/packaging.md)
+- [Phase 6 test and performance report](docs/phase6-report.md)
+- [Release notes](docs/release-notes.md)
 
 - [Architecture](docs/architecture.md)
 - [Product requirements](docs/product-requirements.md)

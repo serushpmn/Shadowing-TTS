@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import shutil
 import subprocess
 from datetime import datetime
 from hashlib import sha256
@@ -10,6 +11,7 @@ from sqlalchemy import select, text
 
 from .config import settings
 from .db import Asset, Job, Preferences, Project, Revision, Sentence, Session, now, root
+from .operations import files
 from .tts import Registry, Speech, SpeechError, messages
 
 
@@ -29,9 +31,16 @@ def asset_path(project_id, asset_id, fmt):
 
 
 def persist(job, fmt, data, fingerprint=None, publish=None):
+    with files:
+        return _persist(job, fmt, data, fingerprint, publish)
+
+
+def _persist(job, fmt, data, fingerprint=None, publish=None):
     aid = str(uuid4())
     path = asset_path(job.project_id, aid, fmt)
     path.parent.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(path.parent).free < len(data) + 1048576:
+        raise SpeechError("STORAGE", 507)
     stage = path.with_suffix(".part")
     try:
         # Force the requested demuxer. Limit decoded output to 30 minutes.
@@ -80,6 +89,8 @@ def persist(job, fmt, data, fingerprint=None, publish=None):
                 frames=frames,
             )
             current = s.get(Job, job.id)
+            if not current or current.state != "running":
+                raise SpeechError("INTERRUPTED")
             if publish:
                 publish(s, current, asset)
                 s.add(asset)
@@ -158,12 +169,19 @@ def recover():
                         row.audio = row.audio.get("previous")
                         row.updated_at = now()
                     elif row.audio and row.audio.get("state") in ("queued", "running"):
-                        row.audio = {
-                            **{k: v for k, v in row.audio.items() if k != "previous"},
-                            "state": "failed",
-                            "error": messages["INTERRUPTED"],
-                        }
+                        row.audio = failed_audio(row.audio, "INTERRUPTED")
                         row.updated_at = now()
+
+
+def failed_audio(info, code):
+    previous = info.get("previous")
+    if isinstance(previous, dict) and previous.get("state") == "ready":
+        return {**previous, "error": messages[code]}
+    return {
+        **{k: v for k, v in info.items() if k != "previous"},
+        "state": "failed",
+        "error": messages[code],
+    }
 
 
 def fail(job, code):
@@ -186,6 +204,10 @@ async def run_job(job_id, req: Speech, registry: Registry):
             s.get(Job, job_id).stage = "saving"
         await asyncio.to_thread(persist, job, req.format, data)
         return
+    except asyncio.CancelledError:
+        with Session.begin() as s:
+            fail(s.get(Job, job_id), "INTERRUPTED")
+        raise
     except SpeechError as exc:
         code = exc.code
     except TimeoutError:

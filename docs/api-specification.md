@@ -1,5 +1,19 @@
 # EchoSpeak HTTP v1
 
+## Phase 6 changes
+
+DELETE /projects/{pid} moves a project into Trash and retains files. GET /trash
+returns {items:[{id,title,deletedAt}]}. POST /projects/{pid}/restore accepts {}
+and returns {restored:true}. DELETE /trash/{pid} accepts {} and permanently
+purges files/rows, returning {purged:true}; a file failure retains the tombstone
+for retry. Asset GET returns 404 for trashed projects. These remain session/CSRF
+protected writes. Cleanup preserves trash. Actual write-body bytes are capped
+at 1 MiB before decoding. Storage failures return safe messages.
+
+OpenAPI and generated TypeScript remain the implemented wire contract. The
+later Resources table includes planned routes and should not be read as a list
+of available endpoints.
+
 ## Phase 5 implemented routes
 
 GET /projects returns analyzed project summaries with creation/update

@@ -9,6 +9,7 @@ from sqlalchemy import select, text
 from .db import Asset, Defaults, Preferences, Project, Session, now
 from .editor import Strict, active, load
 from .exports import export
+from .operations import file_operation
 from .recordings import asset_path, recover
 from .storage import cleanup, usage, valid
 from .tts import Format, SpeechError
@@ -146,18 +147,54 @@ def remove(pid: UUID):
         p, _, _ = load(s, pid)
         if active(s, p.id):
             raise SpeechError("BUSY", 409)
+        p.deleted_at = now()
+    return {"pending": 0}
+
+
+@router.get("/trash")
+def trash():
+    with Session() as s:
+        return {
+            "items": [
+                {"id": p.id, "title": p.title, "deletedAt": p.deleted_at}
+                for p in s.scalars(
+                    select(Project).where(Project.deleted_at.is_not(None))
+                )
+            ]
+        }
+
+
+@router.post("/projects/{pid}/restore")
+def restore(pid: UUID):
+    with Session.begin() as s:
+        s.execute(text("BEGIN IMMEDIATE"))
+        p = s.get(Project, str(pid))
+        if not p or not p.deleted_at:
+            raise SpeechError("MISSING", 404)
+        p.deleted_at = None
+        p.updated_at = now()
+    return {"restored": True}
+
+
+@router.delete("/trash/{pid}")
+def purge(pid: UUID):
+    with file_operation(), Session.begin() as s:
+        s.execute(text("BEGIN IMMEDIATE"))
+        p = s.get(Project, str(pid))
+        if not p or not p.deleted_at:
+            raise SpeechError("MISSING", 404)
         paths = [
             asset_path(p.id, a.id, a.format)
             for a in s.scalars(select(Asset).filter_by(project_id=p.id))
         ]
-        s.delete(p)
-    pending = 0
-    for path in paths:
+        # Keep the tombstone on failure, so an explicit purge can be retried.
         try:
-            path.unlink(missing_ok=True)
-        except OSError:
-            pending += 1
-    return {"pending": pending}
+            for path in paths:
+                path.unlink(missing_ok=True)
+        except OSError as exc:
+            raise SpeechError("STORAGE", 507) from exc
+        s.delete(p)
+    return {"purged": True}
 
 
 @router.post("/projects/{pid}/exports")
@@ -169,6 +206,12 @@ def render(pid: UUID, data: Output):
             sid = UUID(data.sentenceId) if data.sentenceId is not None else None
         except ValueError as exc:
             raise SpeechError("EDIT", 422) from exc
-        return {"assetId": export(pid, data.version, data.format, data.gapMs, sid)}
+        with file_operation():
+            try:
+                return {
+                    "assetId": export(pid, data.version, data.format, data.gapMs, sid)
+                }
+            except OSError as exc:
+                raise SpeechError("STORAGE", 507) from exc
     finally:
         encoding.release()

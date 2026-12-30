@@ -114,6 +114,13 @@ assert read(sys.argv[1]).options['practice']['plays']==3
     send(path + "/exports", {"version": 2, "format": "wav", "gapMs": 0}, code=409)
     send(path, {}, "DELETE")
     assert c.get(path + "/sentences").status_code == 404
+    assert list(folder.iterdir())
+    assert c.get("assets/" + rows[1]["audio"]["assetId"]).status_code == 404
+    assert any(p["id"] == doc["id"] for p in c.get("trash").json()["items"])
+    send(path + "/restore", {})
+    assert read()["title"] == "Mein Kurs"
+    send(path, {}, "DELETE")
+    send("trash/" + doc["id"], {}, "DELETE")
     assert not list(folder.iterdir())
     with Session() as s:
         assert not s.connection().exec_driver_sql("pragma foreign_key_check").all()

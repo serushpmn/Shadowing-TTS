@@ -39,6 +39,15 @@ Request carries text, language, opaque voiceId, synthesisRate, acceptable format
 
 Register future Qwen3-TTS or Chatterbox adapters by trusted configuration and run the same conformance suite. Only expose features the port can express. Reference-audio enrollment would need separate consent and storage design.
 
-## Evidence still needed
+## Phase 6 evidence
+
+The native engine has been exercised with both Martin and Victoria through the
+API and live Edge preview/download/editor/practice suites. This demonstrates
+connectivity and playable output, not German listening quality. Resource and
+dependency evidence lives in [Phase 6 report](phase6-report.md). The Docker image
+and its digest remain unverified. Earlier "No live synthesis" statements below
+describe the original planning pass, not the current evidence.
+
+## Original evidence still needed
 
 No live synthesis was performed. Verify the pinned image against the catalog, test both voices individually and with one disabled, capture sanitized discovery fixtures and check offline operation after restart. Measure CPU latency, memory, truncation and pronunciation per [test plan](testing-strategy.md). A healthy server alone proves none of these.

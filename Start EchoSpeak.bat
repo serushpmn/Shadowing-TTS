@@ -7,6 +7,15 @@ if not exist ".venv\Scripts\python.exe" (
     goto failed
 )
 if not exist "dist\index.html" (
+    where npm.cmd >nul 2>nul
+    if errorlevel 1 (
+        echo Node.js and npm are required to build the UI. See docs\installation.md.
+        goto failed
+    )
+    if not exist "node_modules" (
+        call npm.cmd ci
+        if errorlevel 1 goto failed
+    )
     echo Building EchoSpeak...
     call npm.cmd run build
     if errorlevel 1 goto failed

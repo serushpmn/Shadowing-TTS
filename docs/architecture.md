@@ -1,5 +1,32 @@
 # Architecture and operating boundaries
 
+## Phase 6 implemented hardening
+
+The production launcher reserves loopback port 8000 and an OS lock per data
+root. FastAPI serves the production frontend; there is no separate production
+Vite server. Native Windows inference runs in a kill-on-close Job Object,
+including the venv redirector and its descendant interpreter. Existing healthy
+engines are reused without ownership. Docker mode tracks an exact started
+container ID; external mode manages no engine lifecycle.
+
+Generation remains durable SQLite metadata plus sequential background work.
+Cancelled tasks record INTERRUPTED; expired crash leases recover on subsequent
+requests. A shared file gate coordinates publishers, exports, cleanup and purge.
+Export decodes into managed disk staging and streams WAV/MP3 publication; no
+whole-project PCM bytearray is retained. Individual generation/audio validation
+buffers remain bounded but in memory. Request body limits count actual received
+bytes before JSON parsing. Database and stored-model validation failures return
+safe storage messages.
+
+Delete now tombstones projects using the existing deleted_at field. Trash can
+restore or permanently purge them; assets of tombstoned projects are not served.
+No schema migration was needed. Cleanup preserves registered history/trash.
+
+The descriptions below include historical phase behavior and proposed future
+contracts. This section and [known limitations](known-limitations.md) describe
+the current release behavior; cancellation APIs, immutable take timelines and
+the isolated container topology below are still proposals.
+
 ## Local topology
 
 Phase 5 assembles exports in a bounded worker thread. Verify project

@@ -1,5 +1,34 @@
 # Verification plan
 
+## Phase 6 reproducible commands
+
+Run pytest, Ruff, frontend lint/tests and the production build first. Then run
+`npm.cmd run test:e2e`: Edge uses an isolated temporary database and deterministic
+non-speech audio fixtures. This suite is explicitly simulation, not engine proof.
+The browser server never uses the working data directory.
+
+For live evidence, provision the native engine, ensure port 8000 is free and run
+`.venv\Scripts\python.exe scripts/release_probe.py --live`. The probe starts the
+real engine with owned lifecycle, a production UI/API with temporary data and
+all four pre-existing live browser suites sequentially. Install optional
+measurement tools in `.qa-tools` (`pip-audit` and `psutil`), not application
+requirements. Resource samples include the engine process tree at 100 ms.
+
+```powershell
+.venv\Scripts\python.exe -m venv .qa-tools
+.qa-tools\Scripts\python.exe -m pip install pip-audit psutil
+.venv\Scripts\python.exe scripts/release_probe.py --live
+```
+
+It writes docs/phase6-measurements.json. Existing live tests are order-dependent:
+editor creates clips required by practice; the isolated suite has no such data
+dependency. A dedicated independent fixture refactor for every legacy live suite
+is deferred.
+
+See [Phase 6 report](phase6-report.md) for actual results, failed initial checks,
+audit coverage, measurements and unexecuted gates. Historical measurements below
+must not be treated as new Phase 6 results.
+
 Phase 3 compared the 14 hand-labeled passages in tests/test_segment.py
 against spaCy's blank German tokenizer with the sentencizer component.
 Exact passage boundaries matched 14/14 for rules and 10/14 for spaCy.

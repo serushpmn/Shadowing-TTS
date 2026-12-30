@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import logging
 from hashlib import sha256
 from uuid import UUID, uuid4
@@ -9,8 +10,8 @@ from sqlalchemy import select
 from .config import settings
 from .db import Asset, Job, Preferences, Sentence, Session, now
 from .editor import load
-from .recordings import asset_path, fail, persist
-from .tts import Format, Speech, SpeechError, messages
+from .recordings import asset_path, fail, failed_audio, persist
+from .tts import Format, Speech, SpeechError
 
 
 class Batch(BaseModel):
@@ -79,10 +80,15 @@ def cached(pid, key):
             if (
                 path.is_file()
                 and path.stat().st_size == asset.bytes
-                and sha256(path.read_bytes()).hexdigest() == asset.checksum
+                and checksum(path) == asset.checksum
             ):
                 return asset
     return None
+
+
+def checksum(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def complete(s, job, asset):
@@ -108,11 +114,7 @@ def interrupt(jid, code):
                 r.audio = r.audio.get("previous")
                 r.updated_at = now()
             elif r.audio and r.audio["state"] in ("running", "queued"):
-                r.audio = {
-                    **{k: v for k, v in r.audio.items() if k != "previous"},
-                    "state": "failed",
-                    "error": messages[code],
-                }
+                r.audio = failed_audio(r.audio, code)
                 r.updated_at = now()
 
 
@@ -159,6 +161,9 @@ async def execute(jid, ids, req, provider):
             job.state = "succeeded"
             job.stage = "complete"
             job.finished_at = now()
+    except asyncio.CancelledError:
+        interrupt(jid, "INTERRUPTED")
+        raise
     except SpeechError as exc:
         interrupt(jid, exc.code)
     except TimeoutError:

@@ -1,5 +1,6 @@
 from ipaddress import ip_address
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, HttpUrl, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -13,6 +14,10 @@ class Settings(BaseSettings):
     engine: HttpUrl = HttpUrl("http://127.0.0.1:7860")
     timeout: int = Field(120, ge=1, le=600)
     max_chars: int = Field(20000, ge=1, le=20000)
+    engine_mode: Literal["native", "docker", "external"] = "native"
+    startup_timeout: int = Field(180, ge=5, le=600)
+    cpu_threads: int = Field(2, ge=1, le=32)
+    open_browser: bool = True
 
     @field_validator("engine")
     @classmethod

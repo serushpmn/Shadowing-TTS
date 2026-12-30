@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
@@ -17,6 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .db import engine
 from .editor_api import router as editor_router
+from .http_limits import BodyLimit
 from .speech_api import router
 from .tts import SpeechError, messages
 
@@ -65,6 +66,7 @@ async def guard(request: Request, call_next):
         log.error("Request failed: %s", type(exc).__name__)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Cache-Control"] = "no-store"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; frame-ancestors 'none'; object-src 'none'"
     )
@@ -111,6 +113,17 @@ async def speech_failure(request, exc):
     return failure(exc.status, exc.code, messages[exc.code])
 
 
+@app.exception_handler(SQLAlchemyError)
+@app.exception_handler(ValidationError)
+async def storage_failure(request, exc):
+    log.warning("Stored data unavailable: %s", type(exc).__name__)
+    return failure(
+        503,
+        "STORAGE",
+        "Stored data could not be read. Preserve your data and follow the backup/restore guide.",
+    )
+
+
 from .library import router as library_router
 
 app.include_router(library_router)
@@ -118,3 +131,6 @@ app.include_router(router)
 app.include_router(editor_router)
 if Path("dist/index.html").exists():
     app.mount("/", StaticFiles(directory="dist", html=True))
+
+# Added last so actual bytes are bounded before the request guard and parser.
+app.add_middleware(BodyLimit)

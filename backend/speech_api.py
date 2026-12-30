@@ -5,9 +5,10 @@ from fastapi import APIRouter, BackgroundTasks, Header, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from .db import Asset, Job, Session
+from .db import Asset, Job, Project, Session
 from .kokoro import KokoroProvider
 from .recordings import asset_path, describe, recover, run_job, submit
+from .storage import valid
 from .tts import Language, ProviderInfo, Registry, Speech, SpeechError, Voice
 
 registry = Registry({"local": KokoroProvider()})
@@ -79,7 +80,14 @@ def status(job_id: UUID) -> Status:
 def recording(asset_id: UUID, download: bool = False):
     with Session() as s:
         asset = s.get(Asset, str(asset_id))
-        if not asset or asset.status != "ready":
+        project = s.get(Project, asset.project_id) if asset else None
+        if (
+            not asset
+            or asset.status != "ready"
+            or not project
+            or project.deleted_at
+            or not valid(asset)
+        ):
             raise SpeechError("MISSING", 404)
         path = asset_path(asset.project_id, asset.id, asset.format)
         if not path.is_file():

@@ -34,6 +34,7 @@
     "lint": "eslint src",
     "schema": "openapi-typescript openapi.json -o src/schema.ts",
     "test": "vitest run src",
-    "test:live": "playwright test tests/studio.spec.ts"
+    "test:live": "playwright test --project=live tests/studio.spec.ts tests/editor.spec.ts tests/practice.spec.ts tests/library.spec.ts",
+    "test:e2e": "playwright test --project=deterministic"
   }
 }

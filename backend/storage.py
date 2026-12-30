@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import select, text
 
 from .db import Asset, Job, Sentence, Session, root
+from .operations import file_operation
 from .recordings import asset_path, recover
 from .tts import SpeechError
 
@@ -81,6 +82,11 @@ def usage():
 
 
 def cleanup():
+    with file_operation():
+        return _cleanup()
+
+
+def _cleanup():
     recover()
     count = 0
     with Session.begin() as s:
