@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     )
     data: Path = Path("data")
     engine: HttpUrl = HttpUrl("http://127.0.0.1:7860")
+    piper_engine: HttpUrl = HttpUrl("http://127.0.0.1:7861")
     timeout: int = Field(120, ge=1, le=600)
     max_chars: int = Field(20000, ge=1, le=20000)
     engine_mode: Literal["native", "docker", "external"] = "native"
@@ -19,7 +20,7 @@ class Settings(BaseSettings):
     cpu_threads: int = Field(2, ge=1, le=32)
     open_browser: bool = True
 
-    @field_validator("engine")
+    @field_validator("engine", "piper_engine")
     @classmethod
     def local(cls, url):
         if url.host != "localhost" and not ip_address(url.host.strip("[]")).is_loopback:

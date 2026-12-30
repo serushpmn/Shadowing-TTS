@@ -50,7 +50,19 @@ def main():
                     stream.writeframes(b"\x11\x01" * 7200)
                 return buf.getvalue()
 
-        registry.providers = {"local": Fixture()}
+        class AlternativeFixture(Fixture):
+            label = "Piper (simulated)"
+
+            async def list_voices(self, language):
+                return [
+                    Voice(
+                        id="piper-fixture",
+                        label="Thorsten (simulated)",
+                        language="de-DE",
+                    )
+                ]
+
+        registry.providers = {"local": Fixture(), "piper": AlternativeFixture()}
         uvicorn.run(app, host="127.0.0.1", port=8011, access_log=False)
 
 

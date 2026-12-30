@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-30T08:43:08.986012+00:00",
+  "result": "passed",
+  "provider": "Piper \u00b7 Thorsten (German)",
+  "voice": "Thorsten \u00b7 German (CC0)",
+  "revision": "piper-1.9.3-ort1.32.0-f452178c9105bdcbd662c219756dc3a177b4f6d5-adapter1",
+  "audioUnits": 3,
+  "uniqueTexts": 2,
+  "inferenceCallsForTwoBatches": 2,
+  "uniqueAssets": 2,
+  "twoBatchesSeconds": 9.572,
+  "practiceMp3Bytes": 217388,
+  "practiceMp3DecodedSeconds": 13.584,
+  "directMp3Recording": "passed",
+  "kokoroStillRegistered": true,
+  "scope": "Real Piper/Thorsten; temporary project data; no listening quality ranking."
+}

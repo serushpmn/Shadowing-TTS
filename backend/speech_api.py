@@ -7,11 +7,12 @@ from pydantic import BaseModel
 
 from .db import Asset, Job, Project, Session
 from .kokoro import KokoroProvider
+from .piper import PiperProvider
 from .recordings import asset_path, describe, recover, run_job, submit
 from .storage import valid
 from .tts import Language, ProviderInfo, Registry, Speech, SpeechError, Voice
 
-registry = Registry({"local": KokoroProvider()})
+registry = Registry({"local": KokoroProvider(), "piper": PiperProvider()})
 router = APIRouter(prefix="/api/v1")
 
 

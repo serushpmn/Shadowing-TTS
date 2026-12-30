@@ -324,6 +324,7 @@ export function Settings({
 }) {
   const [v, set] = useState(initial);
   const [provider, engine] = useState<Provider>();
+  const [providers, engines] = useState<Provider[]>([]);
   const [languages, langs] = useState<Language[]>([]);
   const [voices, options] = useState<Voice[]>([]);
   const [storage, usage] = useState<Storage>();
@@ -340,6 +341,9 @@ export function Settings({
     list<Provider>("providers")
       .then(async (ps) => {
         if (!live) return;
+        engines(ps);
+        langs([]);
+        options([]);
         const selected = ps.find((x) => x.id === v.providerId) ?? ps[0];
         engine(selected);
         if (selected?.state !== "ready") {
@@ -414,6 +418,36 @@ export function Settings({
         </label>
       </div>
       <h3>Speech</h3>
+      {providers.length > 1 && (
+        <label>
+          Default engine
+          <select
+            value={v.providerId || provider?.id || ""}
+            onChange={(e) => {
+              engine(undefined);
+              langs([]);
+              options([]);
+              set({
+                ...v,
+                providerId: e.target.value,
+                voiceId: "",
+                synthesisRate: 1,
+              });
+            }}
+          >
+            {providers.map((item) => (
+              <option
+                key={item.id}
+                value={item.id}
+                disabled={item.state !== "ready"}
+              >
+                {item.label}
+                {item.state !== "ready" ? " (unavailable)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="filters">
         <span>
           {provider?.label} · {provider?.state ?? "Checking…"}

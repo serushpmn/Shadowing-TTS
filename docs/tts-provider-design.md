@@ -1,5 +1,14 @@
 # Speech provider contract
 
+## Optional Piper adapter (2026-12-30)
+
+`PiperProvider` adds provider ID `piper` alongside the existing `local` Kokoro
+provider. Its isolated HTTP service discovers the verified Thorsten CC0 German
+voice, enforces exact identity/rate/input limits, and returns bounded WAV.
+MP3 uses the application's existing encoder. Model commit, Piper and ONNX Runtime
+versions identify the cache revision. See [research, deployment and live
+evidence](piper-engine.md). This adds no schema migration or replacement voices.
+
 ## Evidence as of 2026-12-29
 
 The [current upstream README](https://github.com/hangry-labs/kokoroTTS) describes native HTTP, OpenAI-compatible speech and optional MCP. Target native HTTP for discovery and WAV. The following findings come from inspecting the **v1.0** tag at commit 4705067088d5b07ae15b2727c60eb12998ba8bec. A running image may differ.

@@ -33,6 +33,13 @@ All project data stays on the local machine. No browser filesystem access or clo
 
 ## Highlights
 
+### Choose a local speech engine
+
+The optional **Piper · Thorsten (German)** engine adds a native German voice
+alongside Kokoro. Use **Engine** to switch, or **Settings → Default engine**
+to save a preference. It supports the existing recording, sentence and bulk
+flows with WAV/MP3. See [installation and research](docs/piper-engine.md).
+
 ### Bulk repetition
 
 Choose **Bulk repetition** to practice each non-empty line independently.
@@ -111,6 +118,10 @@ paused positions can be reopened. See the
    ```
 
 The launcher opens EchoSpeak in the default browser and keeps the local API running. Press **Ctrl+C** in the launcher window to stop it.
+
+To add the optional German Piper voice, run
+`.venv\Scripts\python.exe scripts/setup_piper.py`, then restart EchoSpeak.
+It uses a separate Python 3.12 environment and preserves the Kokoro installation.
 
 > For the simplest first run, use the project launcher rather than starting the frontend and backend separately.
 

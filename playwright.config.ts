@@ -6,10 +6,10 @@ export default defineConfig({
   projects: [
     {
       name: "deterministic",
-      testMatch: /(?:release|bulk)\.spec\.ts$/,
+      testMatch: /(?:release|bulk|engines)\.spec\.ts$/,
       use: { channel: "msedge", baseURL: "http://127.0.0.1:8011" },
     },
-    { name: "live", testIgnore: /(?:release|bulk)\.spec\.ts$/ },
+    { name: "live", testIgnore: /(?:release|bulk|engines)\.spec\.ts$/ },
   ],
   webServer: {
     command: '".venv\\Scripts\\python.exe" scripts/qa_server.py',

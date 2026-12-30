@@ -190,6 +190,9 @@ async def start(url, owned):
     threading.Timer(0.5, _thread.interrupt_main).start()
 launch.OwnedEngine = Owned
 launch.ensure_engine = start
+async def optional_piper(owned):
+    pass
+launch.ensure_piper = optional_piper
 try:
     launch.main(port=0)
 except KeyboardInterrupt:

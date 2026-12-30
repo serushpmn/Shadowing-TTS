@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Editor from "./Editor";
 import BulkRepetition from "./BulkRepetition";
 import type { Config } from "./Library";
@@ -17,6 +17,7 @@ import {
 
 export default function Studio({ config }: { config?: Config }) {
   const [initial] = useState(config);
+  const preferredEngine = useRef(initial?.providerId ?? "");
   const [text, setText] = useState("");
   const [providers, setProviders] = useState<Provider[]>([]);
   const [engine, setEngine] = useState("");
@@ -68,10 +69,16 @@ export default function Studio({ config }: { config?: Config }) {
     list<Provider>("providers")
       .then((items) => {
         if (!active) return;
-        const selected = items.find((p) => p.state === "ready");
+        const selected = preferredEngine.current
+          ? items.find((p) => p.id === preferredEngine.current)
+          : items.find((p) => p.state === "ready");
         setProviders(items);
         setEngine(selected?.id ?? "");
-        if (!selected)
+        if (preferredEngine.current && selected?.state !== "ready")
+          setNotice(
+            "Preferred engine unavailable. Start it or choose another engine.",
+          );
+        else if (!selected)
           setNotice(items[0]?.message ?? "No speech engine available.");
       })
       .catch((e) => {
@@ -120,7 +127,9 @@ export default function Studio({ config }: { config?: Config }) {
         if (!active) return;
         setVoices(items);
         const preferred =
-          initial?.voiceId && initial.language === language
+          initial?.voiceId &&
+          initial.providerId === engine &&
+          initial.language === language
             ? initial.voiceId
             : "";
         setVoice(
@@ -284,6 +293,7 @@ export default function Studio({ config }: { config?: Config }) {
                 <select
                   value={engine}
                   onChange={(e) => {
+                    preferredEngine.current = e.target.value;
                     setLanguage("");
                     setVoice("");
                     setLanguages([]);
@@ -292,6 +302,7 @@ export default function Studio({ config }: { config?: Config }) {
                     setEngine(e.target.value);
                   }}
                 >
+                  {!engine && <option value="">Choose engine</option>}
                   {providers.map((p) => (
                     <option key={p.id} disabled={!p.capabilities} value={p.id}>
                       {p.label}

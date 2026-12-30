@@ -1,5 +1,16 @@
 # Verification plan
 
+## Optional Piper engine
+
+`tests/test_piper.py` covers discovery, exact Unicode/rate forwarding, voice
+mismatch, MP3 encoding, offline/timeout/schema failures and the private service's
+validation/privacy boundaries. `src/engines.test.tsx` covers selected-provider
+restoration, unavailable defaults, switching and settings persistence.
+`tests/engines.spec.ts` uses simulated providers for generation switching and
+default persistence in Edge, then restores the previous test defaults.
+`scripts/check_piper_live.py` separately exercises the real installed engine,
+bulk reuse/export and direct MP3 recording with temporary project data.
+
 ## Bulk repetition verification
 
 Run the existing commands; `npm.cmd run test:e2e` now includes the two bulk Edge

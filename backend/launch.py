@@ -16,6 +16,7 @@ from alembic.config import Config
 
 from .config import settings
 from .local_engine import OwnedEngine, ensure_engine
+from .piper_engine import ensure_piper
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -68,6 +69,7 @@ async def serve(listener):
             "Database startup failed. Stop EchoSpeak, preserve the data folder and follow the backup/restore guide. The database was not reset."
         ) from exc
     owned = OwnedEngine()
+    piper_owned = OwnedEngine()
     server = uvicorn.Server(
         uvicorn.Config(
             "backend.main:app",
@@ -109,6 +111,12 @@ async def serve(listener):
                 if not startup.done():
                     startup.cancel()
                 await asyncio.gather(startup, return_exceptions=True)
+            if not task.done():
+                try:
+                    await ensure_piper(piper_owned)
+                except (RuntimeError, OSError) as exc:
+                    print(f"Piper startup: {exc}", flush=True)
+                    await piper_owned.close()
             if not task.done() and settings.open_browser:
                 await asyncio.to_thread(webbrowser.open, url)
             print(
@@ -122,6 +130,7 @@ async def serve(listener):
             await task
         finally:
             await owned.close()
+            await piper_owned.close()
 
 
 def main(port=8000):

@@ -33,6 +33,11 @@ Do not run the setup script while EchoSpeak is active. It provisions executable
 engine code under `data/engine`, independently of `ECHO_DATA`. Model caches may
 also live in the current Windows user's Hugging Face cache.
 
+To install the optional Piper/Thorsten German alternative, run
+`.venv\Scripts\python.exe scripts/setup_piper.py`, then restart the launcher.
+It uses its own `data/piper/env312` environment and verified model downloads;
+application and Kokoro packages are unchanged. See [Piper setup](piper-engine.md).
+
 For upgrades, stop EchoSpeak, [back up](data-backup.md), update the checkout,
 reinstall application requirements, run `npm.cmd ci` and `npm.cmd run build`,
 then start the launcher. It checks/migrates the database before serving.

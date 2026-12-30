@@ -7,6 +7,7 @@ process startup. Restart after changing them.
 |---|---|
 | `ECHO_DATA` | `data`; private SQLite/audio root, local disk only |
 | `ECHO_ENGINE` | `http://127.0.0.1:7860`; validated loopback destination |
+| `ECHO_PIPER_ENGINE` | `http://127.0.0.1:7861`; optional Piper service, validated loopback destination |
 | `ECHO_ENGINE_MODE` | `native`; alternatives `docker`, `external` |
 | `ECHO_TIMEOUT` | 120 seconds, 1–600 per inference request |
 | `ECHO_STARTUP_TIMEOUT` | 180 seconds, 5–600 for engine readiness |
