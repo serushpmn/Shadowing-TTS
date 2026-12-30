@@ -8,6 +8,7 @@ export type TransportOptions = {
     duration: number,
   ) => number;
   linePauseMs?: number;
+  practiceBeforeLine?: boolean;
   resumeSequence?: boolean;
   signature?: string;
 };
@@ -81,7 +82,7 @@ export class Transport {
         if (
           Number.isFinite(p.remaining) &&
           p.remaining >= 0 &&
-          p.remaining <= 120000 &&
+          p.remaining <= (options.practiceBeforeLine ? 240000 : 120000) &&
           ["Your turn", "Break paused"].includes(p.phase)
         ) {
           this.remaining = p.remaining;
@@ -322,14 +323,17 @@ export class Transport {
       return;
     }
     const repetition = this.mode === "loop" || this.pass < this.plays;
+    const practice =
+      this.options.repetitionPauseMs?.(
+        this.clip,
+        this.index,
+        this.rate,
+        duration,
+      ) ?? this.gap;
     const ms = repetition
-      ? (this.options.repetitionPauseMs?.(
-          this.clip,
-          this.index,
-          this.rate,
-          duration,
-        ) ?? this.gap)
-      : (this.options.linePauseMs ?? this.gap);
+      ? practice
+      : (this.options.linePauseMs ?? this.gap) +
+        (this.options.practiceBeforeLine ? practice : 0);
     this.delay(ms);
   }
   private delay(ms: number) {

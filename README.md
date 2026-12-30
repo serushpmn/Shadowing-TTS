@@ -46,7 +46,10 @@ Choose **Bulk repetition** to practice each non-empty line independently.
 | Resume | Return to a paused line, repetition and silent countdown after refresh |
 
 Prepare audio once, then start, pause, resume, skip or stop without synthesizing
-again. Saved projects and paused positions can be reopened. See the
+again. **Download MP3** saves the full practice sequence with repetitions,
+pauses and playback speed (up to 30 minutes). The practice pause also runs
+after the last repeat before the additional line gap. Saved projects and
+paused positions can be reopened. See the
 [Bulk Repetition guide](docs/bulk-repetition.md).
 
 ### For listening and practice

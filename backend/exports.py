@@ -1,4 +1,5 @@
 import hashlib
+import math
 import shutil
 import subprocess
 from contextlib import contextmanager
@@ -8,11 +9,28 @@ from uuid import uuid4
 import imageio_ffmpeg
 from sqlalchemy import select
 
-from .db import Asset, Session
+from .db import Asset, Preferences, Session
 from .editor import active, load
 from .recordings import asset_path
 from .storage import valid
 from .tts import SpeechError
+
+
+def practice_pause_frames(text, frames, bulk):
+    if bulk.pauseMode == "manual":
+        return round(bulk.manualPauseSeconds * 24000)
+    estimate = max(len(text.strip().split()) / 2.5, len(text.strip()) / 14)
+    seconds = min(120, max(2, frames / 24000 / bulk.playbackRate, estimate) + 0.5)
+    return math.floor(seconds * 10 + 0.5) * 2400
+
+
+def write_silence(stream, frames):
+    block = bytes(65536)
+    remaining = frames * 2
+    while remaining:
+        size = min(len(block), remaining)
+        stream.write(block[:size])
+        remaining -= size
 
 
 @contextmanager
@@ -26,7 +44,7 @@ def staging(pid):
         path.unlink(missing_ok=True)
 
 
-def transcode(source, output, source_format, target_format):
+def transcode(source, output, source_format, target_format, rate=1):
     raw = ["-ar", "24000", "-ac", "1"] if source_format == "s16le" else []
     codec = ["-codec:a", "libmp3lame", "-b:a", "128k"] if target_format == "mp3" else []
     try:
@@ -43,6 +61,7 @@ def transcode(source, output, source_format, target_format):
                 *raw,
                 "-i",
                 "pipe:0",
+                *(["-af", f"atempo={rate}"] if rate != 1 else []),
                 "-t",
                 "1801",
                 "-ar",
@@ -101,13 +120,21 @@ def convert(data, source, output):
         raise SpeechError("AUDIO") from exc
 
 
-def export(pid, version, fmt, gap, sid):
+def export(pid, version, fmt, gap, sid, bulk=None):
     with Session() as s:
         p, _, rows = load(s, pid)
         if p.version != version:
             raise SpeechError("STALE", 409)
         if active(s, p.id):
             raise SpeechError("BUSY", 409)
+        if bulk:
+            preferences = s.scalar(select(Preferences).filter_by(project_id=p.id))
+            if (
+                sid
+                or not preferences
+                or (preferences.options or {}).get("inputMode") != "lines"
+            ):
+                raise SpeechError("EDIT", 422)
         if sid:
             rows = [r for r in rows if r.stable_id == str(sid)]
             if not rows:
@@ -127,15 +154,39 @@ def export(pid, version, fmt, gap, sid):
             ):
                 raise SpeechError("INCOMPLETE", 409)
             assets.append(a)
-        key = sha256(repr((fmt, gap, [a.id for a in assets])).encode()).hexdigest()
+        identity = (fmt, gap, [a.id for a in assets])
+        if bulk:
+            identity += (
+                bulk.model_dump(),
+                "practice-before-line-2",
+                [row.text for row in rows],
+            )
+        key = sha256(repr(identity).encode()).hexdigest()
         hit = s.scalar(
             select(Asset).filter_by(project_id=p.id, kind="export", fingerprint=key)
         )
         if hit and valid(hit, True):
             return hit.id
-    if sum(a.frames for a in assets) + 24 * gap * (len(assets) - 1) > 43200000:
-        raise SpeechError("LIMIT", 422)
-    expected = 2 * (sum(a.frames for a in assets) + 24 * gap * (len(assets) - 1))
+    pauses = (
+        [
+            practice_pause_frames(row.text, a.frames, bulk)
+            for row, a in zip(rows, assets)
+        ]
+        if bulk
+        else []
+    )
+    lengths = [round(a.frames / bulk.playbackRate) for a in assets] if bulk else []
+    total = (
+        sum(length * bulk.repetitions for length in lengths)
+        + sum(pause * (bulk.repetitions - 1) for pause in pauses)
+        + sum(pauses[:-1])
+        + round(bulk.linePauseSeconds * 24000) * (len(assets) - 1)
+        if bulk
+        else sum(a.frames for a in assets) + 24 * gap * (len(assets) - 1)
+    )
+    if total > 43200000:
+        raise SpeechError("EXPORT_LIMIT", 422)
+    expected = 2 * total
     # PCM, encoded staging and publication copy coexist until commit.
     from .db import root
 
@@ -143,6 +194,28 @@ def export(pid, version, fmt, gap, sid):
         raise SpeechError("STORAGE", 507)
     with staging(str(pid)) as pcm, staging(str(pid)) as encoded:
         for i, a in enumerate(assets):
+            if bulk:
+                # Decode and change tempo once per line, then reuse bounded PCM.
+                with staging(str(pid)) as unit:
+                    with asset_path(a.project_id, a.id, a.format).open("rb") as source:
+                        transcode(source, unit, a.format, "s16le", bulk.playbackRate)
+                    for repetition in range(bulk.repetitions):
+                        unit.seek(0)
+                        remaining = lengths[i] * 2
+                        while remaining:
+                            block = unit.read(min(65536, remaining))
+                            if not block:
+                                write_silence(pcm, remaining // 2)
+                                break
+                            pcm.write(block)
+                            remaining -= len(block)
+                        if repetition < bulk.repetitions - 1:
+                            write_silence(pcm, pauses[i])
+                    if i < len(assets) - 1:
+                        write_silence(
+                            pcm, pauses[i] + round(bulk.linePauseSeconds * 24000)
+                        )
+                continue
             if i:
                 pcm.write(bytes(48 * gap))
             pcm.flush()

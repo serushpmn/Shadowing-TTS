@@ -91,7 +91,8 @@ export function bulkTransport(
     `bulk.${doc.id}.${doc.version}`,
     {
       resumeSequence: true,
-      signature: JSON.stringify(settings),
+      signature: JSON.stringify(["practice-before-line-2", settings]),
+      practiceBeforeLine: true,
       linePauseMs: settings.linePauseSeconds * 1000,
       repetitionPauseMs: (_clip, index, rate, duration) =>
         1000 *

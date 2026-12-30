@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T07:46:25.038802+00:00",
+  "checkedAt": "2026-12-30T08:24:08.673323+00:00",
   "provider": "Kokoro",
   "voice": "Victoria",
   "audioUnits": 3,
@@ -12,6 +12,10 @@
     63644
   ],
   "settingsPersisted": true,
+  "practiceMp3Bytes": 884012,
+  "practiceMp3DecodedSeconds": 55.248,
+  "practiceMp3ExpectedSeconds": 55.2,
+  "practiceMp3ReusedAudio": true,
   "result": "passed",
   "scope": "Real existing engine; temporary projects; no browser timing or quality assessment."
 }

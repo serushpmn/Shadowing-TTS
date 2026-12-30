@@ -37,6 +37,11 @@ voice, practice and silenceMs independently. DELETE /projects/{pid}
 returns a count of pending file removals. GET /recordings lists exports
 and standalone readings. POST /projects/{pid}/exports accepts version,
 format, gapMs and optional sentenceId and returns assetId for download.
+Optional `bulk` settings export a line project's complete practice sequence
+with repetitions, tempo, practice pauses and additive line gaps. Do not combine
+`bulk` with `sentenceId`; `gapMs` is required but bulk timing controls its gaps.
+Exports over 30 minutes fail with `EXPORT_LIMIT` (422). Existing prepared clips
+are reused without inference. See [bulk repetition](bulk-repetition.md).
 GET and PUT /settings read or replace local defaults. GET /storage reports
 relative locations and bytes. POST /storage/cleanup returns removed count.
 Use JSON, the session cookie and CSRF header for every write.

@@ -102,6 +102,9 @@ beforeEach(() => {
       } else if (path === "projects/saved/generations") {
         document.sentences = populated().sentences;
         data = { id: "job", state: "queued" };
+      } else if (path === "projects/saved/exports") {
+        if (failed) throw Error("MP3 encoding failed. Retry download.");
+        data = { assetId: "practice-mp3" };
       } else if (path === "jobs/job")
         data = {
           id: "job",
@@ -123,6 +126,39 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("downloads the prepared practice sequence as MP3 without generating again", async () => {
+  localStorage.setItem("echo.bulk.project", "saved");
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {});
+  render(
+    <BulkRepetition
+      input={input}
+      limit={20000}
+      locked={false}
+      onLock={() => {}}
+    />,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Download MP3" }));
+  await screen.findByText(/MP3 ready/);
+  expect(calls.find((c) => c.path.endsWith("/exports"))?.body).toEqual({
+    version: 1,
+    format: "mp3",
+    gapMs: 0,
+    bulk: defaultBulkSettings,
+  });
+  expect(click).toHaveBeenCalledOnce();
+  expect(calls.some((c) => c.path.endsWith("/generations"))).toBe(false);
+  failed = true;
+  fireEvent.click(screen.getByRole("button", { name: "Download MP3" }));
+  await screen.findByText("MP3 encoding failed. Retry download.");
+  expect(
+    (screen.getByRole("button", { name: "Download MP3" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(false);
 });
 
 it("previews non-empty lines and rejects invalid repetition or pause settings", async () => {

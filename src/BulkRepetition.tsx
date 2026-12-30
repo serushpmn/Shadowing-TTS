@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   AudioLines,
+  Download,
   Pause,
   Play,
   SkipBack,
@@ -349,6 +350,27 @@ export default function BulkRepetition({
       document.querySelectorAll("audio").forEach((a) => a.pause());
     player.toggle();
   }
+  function downloadMp3() {
+    if (!session || working || locked) return;
+    const prepared = session.document;
+    void run(async (current) => {
+      report("Preparing your practice MP3…");
+      const result = await write<{ assetId: string }>(
+        `projects/${prepared.id}/exports`,
+        { version: prepared.version, format: "mp3", gapMs: 0, bulk: settings },
+      );
+      if (!current()) return;
+      const link = document.createElement("a");
+      link.href = `/api/v1/assets/${result.assetId}?download=true`;
+      link.download = "";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      report(
+        "MP3 ready. It includes all repetitions, pauses and playback speed.",
+      );
+    });
+  }
 
   return (
     <section className="bulk" aria-labelledby="bulk-title" aria-busy={working}>
@@ -523,6 +545,12 @@ export default function BulkRepetition({
           </button>
         )}
         {session && (
+          <button disabled={working || locked} onClick={downloadMp3}>
+            <Download aria-hidden size={18} />
+            {working ? "Preparing MP3…" : "Download MP3"}
+          </button>
+        )}
+        {session && (
           <button disabled={working} onClick={editSetup}>
             Edit setup
           </button>
@@ -535,6 +563,12 @@ export default function BulkRepetition({
         <p className="bulk-hint">
           Playback uses the prepared audio. To apply a different voice or
           synthesis speed from above, choose Edit setup and prepare again.
+        </p>
+      )}
+      {session && (
+        <p className="bulk-hint">
+          MP3 includes every repetition, practice pause, line gap and playback
+          speed, with no pause at the end. Maximum export length: 30 minutes.
         </p>
       )}
       {error && (
@@ -664,8 +698,9 @@ export default function BulkRepetition({
             </button>
           </div>
           <p className="bulk-hint">
-            No final practice pause. Between-line pauses replace repeat pauses
-            after the last repetition. Use Edit setup to change settings.
+            After the last repetition, the practice pause plus the line gap
+            comes before the next line. No pause at the end of the session. Use
+            Edit setup to change settings.
           </p>
         </section>
       )}

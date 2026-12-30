@@ -23,6 +23,7 @@ def main():
 
         command.upgrade(Config("alembic.ini"), "head")
         from backend.db import engine
+        from backend.exports import convert
         from backend.main import app
         from backend.speech_api import registry
 
@@ -108,6 +109,29 @@ def main():
                     sizes.append(len(response.content))
                 if saved["options"]["bulk"]["repetitions"] != 3:
                     raise RuntimeError("Bulk settings were not persisted")
+                response = client.post(
+                    path + "/exports",
+                    json={
+                        "version": saved["version"],
+                        "format": "mp3",
+                        "gapMs": 0,
+                        "bulk": saved["options"]["bulk"],
+                    },
+                )
+                response.raise_for_status()
+                mp3 = client.get("assets/" + response.json()["assetId"])
+                mp3.raise_for_status()
+                decoded_frames = len(convert(mp3.content, "mp3", "s16le")) // 2
+                expected_frames = (
+                    round(
+                        sum(line["audio"]["durationMs"] for line in saved["sentences"])
+                        * 24
+                        * 3
+                    )
+                    + 42 * 24000
+                )
+                if abs(decoded_frames - expected_frames) > 2400 or calls != 2:
+                    raise RuntimeError("Real practice MP3 timing or reuse check failed")
                 report = {
                     "checkedAt": datetime.now(UTC).isoformat(),
                     "provider": provider.label,
@@ -119,6 +143,10 @@ def main():
                     "uniqueAssets": len(set(asset_ids)),
                     "wavBytes": sizes,
                     "settingsPersisted": True,
+                    "practiceMp3Bytes": len(mp3.content),
+                    "practiceMp3DecodedSeconds": decoded_frames / 24000,
+                    "practiceMp3ExpectedSeconds": expected_frames / 24000,
+                    "practiceMp3ReusedAudio": calls == 2,
                     "result": "passed",
                     "scope": "Real existing engine; temporary projects; no browser timing or quality assessment.",
                 }

@@ -580,6 +580,7 @@ export interface components {
       gapMs: number;
       /** Sentenceid */
       sentenceId?: string | null;
+      bulk?: components["schemas"]["BulkSettings"] | null;
     };
     /** Practice */
     Practice: {

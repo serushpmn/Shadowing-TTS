@@ -127,8 +127,8 @@ it("finishes all three repetitions before the line gap and next line, with no fi
     expect(p.index).toBe(0);
     expect(p.pass).toBe(pass);
     latest().onended?.();
-    expect(p.wait).toBe(pass < 3 ? 5000 : 2000);
-    vi.advanceTimersByTime(pass < 3 ? 5000 : 2000);
+    expect(p.wait).toBe(pass < 3 ? 5000 : 7000);
+    vi.advanceTimersByTime(pass < 3 ? 5000 : 7000);
   }
   expect(p.index).toBe(1);
   expect(p.pass).toBe(1);
@@ -246,7 +246,7 @@ it("restarts a finished sequence at line one and rejects duplicate play during a
   const before = media.length;
   p.play();
   expect(media).toHaveLength(before);
-  vi.advanceTimersByTime(2000);
+  vi.advanceTimersByTime(7000);
   latest().onended?.();
   expect(p.phase).toBe("Finished");
   p.play();
@@ -288,11 +288,54 @@ it("restores a paused between-line gap without adding another repetition", () =>
   p.dispose();
   const restored = bulkTransport(document(), { ...options, repetitions: 1 });
   expect(restored.phase).toBe("Break paused");
-  expect(restored.wait).toBe(1500);
+  expect(restored.wait).toBe(6500);
   restored.play();
-  vi.advanceTimersByTime(1499);
+  vi.advanceTimersByTime(6499);
   expect(restored.index).toBe(0);
   vi.advanceTimersByTime(1);
   expect(restored.index).toBe(1);
   expect(restored.pass).toBe(1);
+});
+
+it.each(["manual", "automatic"] as const)(
+  "keeps the full %s practice pause after repetition two before the next line",
+  (pauseMode) => {
+    const p = bulkTransport(document(), {
+      ...options,
+      repetitions: 2,
+      pauseMode,
+      linePauseSeconds: 0,
+    });
+    const pause = pauseMode === "manual" ? 5000 : 3500;
+    p.play();
+    latest().onended?.();
+    vi.advanceTimersByTime(pause);
+    expect(p.pass).toBe(2);
+    latest().onended?.();
+    expect(p.wait).toBe(pause);
+    vi.advanceTimersByTime(pause - 1);
+    expect(p.index).toBe(0);
+    vi.advanceTimersByTime(1);
+    expect(p.index).toBe(1);
+    expect(p.pass).toBe(1);
+    p.stop();
+  },
+);
+it("restores a combined practice and line pause longer than 120 seconds", () => {
+  const settings = {
+    ...options,
+    repetitions: 1,
+    manualPauseSeconds: 120,
+    linePauseSeconds: 120,
+  };
+  const p = bulkTransport(document(), settings);
+  p.play();
+  latest().onended?.();
+  vi.advanceTimersByTime(1000);
+  p.pause();
+  p.dispose();
+  const restored = bulkTransport(document(), settings);
+  expect(restored.phase).toBe("Break paused");
+  expect(restored.wait).toBe(239000);
+  restored.stop();
 });

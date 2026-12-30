@@ -1372,6 +1372,16 @@
               }
             ],
             "title": "Sentenceid"
+          },
+          "bulk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,

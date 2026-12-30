@@ -18,6 +18,11 @@ controls above the bulk workspace.
    can share one validated file.
 4. Choose **Start** when preparation completes. Playback does not start
    automatically after generation or a refresh.
+5. Choose **Download MP3** to save the complete practice sequence, including
+   every repetition, practice pause, additional line gap and playback speed.
+   Export reuses prepared clips and works with the speech engine offline.
+   The maximum exported duration is 30 minutes; longer setups report an error
+   so repetitions, pauses or line count can be reduced.
 
 **Pause** freezes audio or the remaining silent practice time. **Resume** uses
 the remaining position/time, without starting a new repetition. Previous/Next
@@ -51,10 +56,12 @@ input and preparing again creates a new project, retaining the previous source.
 For 3 plays, 5-second repeat pauses and a 1-second line pause:
 
 ```text
-Line 1 → 5 s → Line 1 → 5 s → Line 1 → 1 s → Line 2 → …
+Line 1 → 5 s → Line 1 → 5 s → Line 1 → 6 s → Line 2 → …
 ```
 
-The between-line pause replaces the repeat pause after the last repetition.
+The between-line pause adds to the practice pause after the last repetition.
+For example, a 5-second practice pause and 1-second line gap give 6 seconds
+before the next line, including when there are only two plays per line.
 There is no silent interval after the final playback of the entire session.
 All lines use the same repetition count.
 
@@ -87,6 +94,12 @@ contextual status updates; the ticking counter is not a competing live region.
 - `PATCH /api/v1/projects/{id}` accepts `bulk` preferences. They live in existing
   `preferences.options.bulk` JSON; `inputMode` identifies line imports. No new
   database migration or table is needed. Ordinary practice bounds are unchanged.
+- `POST /api/v1/projects/{id}/exports` accepts optional `bulk` settings for a
+  complete practice export of a line project. The browser requests MP3; the
+  API also supports WAV. Assembly uses bounded temporary PCM, decodes each
+  line once, applies tempo without changing pitch, and reuses it for repeats.
+  Sample counts and silence determine duration; encoder padding may add a small
+  amount to decoded MP3 duration. Export cache keys include practice settings.
 - `BulkRepetition.tsx` provides the workspace and preparation/reopen lifecycle.
   `bulk.ts` provides line detection, validation, pause estimates and transport
   construction. `bulk.css` extends the existing colors, typography and controls.
@@ -98,6 +111,8 @@ contextual status updates; the ticking counter is not a competing live region.
   project revision or the current clip's identity invalidate incompatible resume
   data. Only one HTMLAudioElement is retained at a time; the session does not
   allocate one player per repetition.
+  The pause policy version invalidates older saved positions when updating to
+  additive line gaps; combined practice/line pauses can resume up to 240 seconds.
 
 Ready saved clips can be played and repetition/pause settings adjusted while
 the engine is offline. Applying a different voice, changing source or filling
@@ -105,6 +120,25 @@ missing audio requires an available engine. The UI identifies prepared audio
 explicitly; selecting a new voice above does not silently replace saved clips.
 
 ## Verification report
+
+The 2026-12-30 MP3 and pause update passed 47 project backend tests, 36 frontend
+tests, all 5 deterministic Edge browser checks, the production build, ESLint
+and Ruff. Browser checks use simulated clips and include a decoded MP3 download
+and the pause after repetition two. Exact sample-count tests cover WAV assembly
+at 0.5×, 1× and 1.5×, with MP3 padding tolerance. A separate real Kokoro/Victoria
+check produced a 55.248-second decoded practice MP3 (55.2 seconds expected plus
+encoder padding) without extra inference. The live report is in
+`bulk-live-check.json`; listening quality was not assessed. An initial unscoped
+pytest invocation collected downloaded dependency tests and failed collection;
+the project suite was run successfully with `pytest tests -q`. The existing
+TestClient deprecation warning remains.
+
+After rebuilding and restarting the installed app, an HTTP smoke check on
+port 8000 also generated real speech, saved two-repeat settings at 0.8×,
+exported MP3 and downloaded/decoded the attachment (10.248 seconds). The
+temporary project and its files were removed after the check.
+
+Original bulk implementation verification:
 
 | Check | Result |
 |---|---|
@@ -146,6 +180,23 @@ Modified/new files are `backend/bulk.py`, `backend/editor.py`,
 `scripts/check_bulk_live.py`, `backend/launch.py`, `tests/test_hardening.py`,
 `docs/bulk-live-check.json`, and the affected README/API/architecture/storage/
 testing/release documents.
+
+## Troubleshooting an outdated running backend
+
+If **Prepare audio** reports “Check the submitted fields.” after an update,
+restart EchoSpeak and refresh the browser. A backend started before bulk support
+was added rejects the `splitMode` and `bulk` fields even when the browser shows
+the newer bulk workspace. Wait for the speech engine to finish starting before
+preparing new audio.
+
+On 2026-12-30 this mismatch was confirmed in the running API schema and resolved
+by rebuilding the UI and restarting EchoSpeak. The restarted API passed line
+import and bulk settings persistence checks; the temporary check project was
+removed. Verification also passed 16 backend bulk tests, 32 frontend tests, the
+production build and both deterministic Edge bulk flows. The real Kokoro check
+passed with Victoria: three lines shared two WAV assets, and preparing twice
+kept inference calls at two. See `bulk-live-check.json`. Browser flows used
+simulated audio; the real-engine check did not assess listening quality.
 
 ## Limits
 

@@ -1,4 +1,55 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+test("bulk keeps practice time after repeat two and downloads a decodable practice MP3", async ({
+  page,
+}) => {
+  await page.goto("/#bulk");
+  await expect(
+    page.getByRole("combobox", { name: "Voice", exact: true }),
+  ).toHaveValue("fixture");
+  await page.getByLabel(/Bulk text/).fill("Hallo!\nGuten Tag!");
+  await page.getByLabel("Repetitions per line").fill("2");
+  await page.getByLabel("Pause mode").selectOption("manual");
+  await page
+    .getByLabel("Pause between repetitions (seconds)", { exact: true })
+    .fill("0.5");
+  await page
+    .getByLabel("Pause between lines (seconds)", { exact: true })
+    .fill("0.5");
+  await page
+    .getByRole("button", { name: "Prepare audio", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const status = page
+    .getByRole("region", { name: "Bulk playback controls" })
+    .getByRole("status");
+  await expect(status).toContainText("Repetition 2 of 2");
+  await expect(status).toContainText("Your turn");
+  await page.waitForTimeout(600);
+  await expect(status).toContainText("Line 1 of 2");
+  await expect(status).toContainText("Line 2 of 2");
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download MP3", exact: true }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/\.mp3$/);
+  const bytes = await readFile((await download.path())!);
+  const seconds = await page.evaluate(
+    async (data) => {
+      const context = new AudioContext();
+      try {
+        return (await context.decodeAudioData(new Uint8Array(data).buffer))
+          .duration;
+      } finally {
+        await context.close();
+      }
+    },
+    [...bytes],
+  );
+  expect(seconds).toBeGreaterThanOrEqual(3.2);
+  expect(seconds).toBeLessThan(3.4);
+});
 
 test("bulk manual repetitions, frozen pause refresh, navigation and stop reuse saved audio", async ({
   page,

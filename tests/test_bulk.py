@@ -9,9 +9,98 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend.db import Revision, Session, engine
+from backend.exports import convert
 from backend.main import app
 from backend.speech_api import registry
 from backend.tts import Capabilities
+
+
+@pytest.mark.parametrize("rate", [0.5, 1, 1.5])
+def test_bulk_export_sequence_timing_mp3_reuse_and_limits(client, monkeypatch, rate):
+    calls = []
+
+    class Provider:
+        async def get_capabilities(self):
+            return Capabilities(
+                formats=["wav"], maxChars=1000, revision="1", synthesisRate=None
+            )
+
+        async def generate_audio(self, req):
+            calls.append(req.text)
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as stream:
+                stream.setparams((1, 2, 24000, 0, "NONE", ""))
+                stream.writeframes(b"\x11\x01" * 9600)
+            return buf.getvalue()
+
+    monkeypatch.setitem(registry.providers, "export-fixture", Provider())
+    doc = client.post(
+        "projects/analyze", json={"text": "Hallo!\nGrüße!", "splitMode": "lines"}
+    ).json()
+    path = "projects/" + doc["id"]
+    response = client.post(
+        path + "/generations",
+        json={
+            "version": 1,
+            "providerId": "export-fixture",
+            "voiceId": "one",
+            "synthesisRate": 1,
+            "format": "wav",
+        },
+    )
+    assert response.status_code == 202
+    assert client.get("jobs/" + response.json()["id"]).json()["state"] == "succeeded"
+    settings = {
+        "repetitions": 2,
+        "pauseMode": "manual",
+        "manualPauseSeconds": 0.5,
+        "linePauseSeconds": 0.25,
+        "playbackRate": rate,
+    }
+    payload = {"version": 1, "format": "wav", "gapMs": 0, "bulk": settings}
+
+    def render(payload):
+        response = client.post(path + "/exports", json=payload)
+        assert response.status_code == 200, response.text
+        aid = response.json()["assetId"]
+        audio = client.get("assets/" + aid)
+        assert audio.status_code == 200
+        return aid, audio.content
+
+    aid, wav = render(payload)
+    length = round(9600 / rate)
+    with wave.open(io.BytesIO(wav), "rb") as stream:
+        assert stream.getnframes() == length * 4 + 42000
+        pcm = stream.readframes(stream.getnframes())
+    assert pcm[length * 2 : (length + 12000) * 2] == bytes(24000)
+    boundary = length * 2 + 12000
+    assert pcm[boundary * 2 : (boundary + 18000) * 2] == bytes(36000)
+    assert render(payload)[0] == aid
+    mp3_id, mp3 = render({**payload, "format": "mp3"})
+    decoded = convert(mp3, "mp3", "s16le")
+    assert abs(len(decoded) // 2 - (length * 4 + 42000)) < 2304
+    assert mp3_id != aid
+    assert len(calls) == 2
+    assert (
+        client.post(path + "/exports", json={**payload, "version": 2}).status_code
+        == 409
+    )
+    assert (
+        client.post(
+            path + "/exports",
+            json={
+                **payload,
+                "bulk": {**settings, "repetitions": 100, "manualPauseSeconds": 120},
+            },
+        ).status_code
+        == 422
+    )
+    auto_id, auto_wav = render(
+        {**payload, "bulk": {**settings, "pauseMode": "automatic"}}
+    )
+    assert auto_id != aid
+    with wave.open(io.BytesIO(auto_wav), "rb") as stream:
+        assert stream.getnframes() == length * 4 + 3 * 60000 + 6000
 
 
 @pytest.fixture

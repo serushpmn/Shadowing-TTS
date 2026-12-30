@@ -55,6 +55,7 @@ class Output(Strict):
     format: Format
     gapMs: int = Field(ge=0, le=10000)
     sentenceId: str | None = None
+    bulk: BulkSettings | None = None
 
 
 @router.get("/settings")
@@ -211,7 +212,9 @@ def render(pid: UUID, data: Output):
         with file_operation():
             try:
                 return {
-                    "assetId": export(pid, data.version, data.format, data.gapMs, sid)
+                    "assetId": export(
+                        pid, data.version, data.format, data.gapMs, sid, data.bulk
+                    )
                 }
             except OSError as exc:
                 raise SpeechError("STORAGE", 507) from exc

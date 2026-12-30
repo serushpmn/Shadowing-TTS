@@ -20,6 +20,7 @@ messages = {
     "EDIT": "Check the selected sentence, order or split position.",
     "TEXT": "Enter nonempty text for each sentence.",
     "LIMIT": "Keep 1–500 sentences within the project character limit.",
+    "EXPORT_LIMIT": "Keep the exported audio within 30 minutes. Reduce repetitions, pauses or lines.",
     "STALE": "This project changed. Reload before editing.",
     "OFFLINE": "Speech service unavailable. Start the local engine and retry.",
     "TIMEOUT": "Speech service timed out. Try a shorter passage.",

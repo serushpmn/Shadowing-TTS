@@ -11,6 +11,12 @@ an already running local engine, run
 data and writes docs/bulk-live-check.json. Simulated browser timing and real
 engine evidence remain distinct. See [the full report](bulk-repetition.md).
 
+Bulk MP3 regression coverage includes exact WAV sample counts, decoded MP3
+duration, manual/automatic pauses, playback rates, export reuse and duration
+limits. Browser coverage downloads and decodes the practice MP3 and verifies
+that the second repeat retains practice time before advancing. Fake clocks
+also cover a paused combined line gap longer than 120 seconds.
+
 ## Phase 6 reproducible commands
 
 Run pytest, Ruff, frontend lint/tests and the production build first. Then run
