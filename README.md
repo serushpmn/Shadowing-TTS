@@ -8,6 +8,8 @@ See the [QA and performance report](docs/phase6-report.md),
 
 EchoSpeak turns German text into reusable audio, sentence-by-sentence practice, and WAV or MP3 exports. It runs locally on Windows, keeps projects and recordings in SQLite, and is designed for repeatable language-shadowing sessions.
 
+> **New:** Bulk Repetition turns each non-empty line into a repeatable practice unit with 1–100 repetitions, pause modes, playback speed, line gaps and resumable progress.
+
 <p>
   <a href="#-quick-start"><img alt="Quick start" src="https://img.shields.io/badge/Quick_Start-Windows-2563eb?style=for-the-badge"></a>
   <a href="#highlights"><img alt="Features" src="https://img.shields.io/badge/Features-Explore-7c3aed?style=for-the-badge"></a>
@@ -24,7 +26,7 @@ EchoSpeak combines four things that are often separated across tools:
 
 - **Text analysis** — analyze German passages into editable sentences.
 - **Speech synthesis** — generate single recordings or an entire sentence project.
-- **Shadowing practice** — listen, repeat, loop ranges, and follow the active sentence.
+- **Flexible practice** — use sentence shadowing or repeat every line in bulk.
 - **Local project management** — keep text, revisions, clips, recordings, settings, and exports together.
 
 All project data stays on the local machine. No browser filesystem access or cloud account is required.
@@ -33,11 +35,19 @@ All project data stays on the local machine. No browser filesystem access or clo
 
 ### Bulk repetition
 
-Choose **Bulk repetition** to practise one non-empty line at a time. Set the
-number of plays, automatic or manual repeat pauses, a separate pause between
-lines and playback speed. Prepare audio once, then start, pause/resume, skip or
-stop without generating again. Saved projects and paused practice positions can
-be reopened. See the [feature guide and test report](docs/bulk-repetition.md).
+Choose **Bulk repetition** to practice each non-empty line independently.
+
+| Option | What it controls |
+| --- | --- |
+| Repetitions | Repeat each line 1–100 times |
+| Repeat pause | Use an automatic estimate or set 0–120 seconds manually |
+| Line gap | Add an independent 0–120-second pause between lines |
+| Playback speed | Adjust listening speed independently from synthesis speed |
+| Resume | Return to a paused line, repetition and silent countdown after refresh |
+
+Prepare audio once, then start, pause, resume, skip or stop without synthesizing
+again. Saved projects and paused positions can be reopened. See the
+[Bulk Repetition guide](docs/bulk-repetition.md).
 
 ### For listening and practice
 
@@ -126,6 +136,8 @@ The API migrates SQLite automatically through the launcher. Do not expose these 
 
 ## First Use
 
+### Sentence Studio
+
 1. Paste German text into EchoSpeak.
 2. Select a language and voice.
 3. Choose **Analyze Text** to create an editable project.
@@ -135,6 +147,18 @@ The API migrates SQLite automatically through the launcher. Do not expose these 
 7. Export the complete passage or selected sentences as WAV or MP3.
 
 Original text remains available for reference. Sentence edits are separate saved revisions, and valid matching audio clips are reused instead of recreated.
+
+### Bulk Repetition
+
+1. Restart EchoSpeak after updating the repository.
+2. Select **Bulk repetition** beside **Sentence studio**.
+3. Paste one practice unit per line.
+4. Review the detected lines and choose repetitions, pause mode, line gap and playback speed.
+5. Choose **Prepare audio**, wait for generation to finish, then choose **Start**.
+6. Use pause, resume, previous, next and stop while the sequence plays.
+
+The first preparation creates reusable project audio; later repetitions use
+the existing clips and never invoke the speech engine again.
 
 ---
 
