@@ -54,7 +54,8 @@ def instance_lock():
 
 
 async def serve(listener):
-    url = "http://127.0.0.1:8000"
+    port = listener.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
     try:
         command.upgrade(Config(str(PROJECT / "alembic.ini")), "head")
         from .db import engine
@@ -71,7 +72,7 @@ async def serve(listener):
         uvicorn.Config(
             "backend.main:app",
             host="127.0.0.1",
-            port=8000,
+            port=port,
             access_log=False,
             timeout_graceful_shutdown=15,
         )
@@ -123,7 +124,7 @@ async def serve(listener):
             await owned.close()
 
 
-def main():
+def main(port=8000):
     os.chdir(PROJECT)
     if not (PROJECT / "dist/index.html").is_file():
         raise RuntimeError(
@@ -133,7 +134,7 @@ def main():
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         try:
-            listener.bind(("127.0.0.1", 8000))
+            listener.bind(("127.0.0.1", port))
         except OSError as exc:
             raise RuntimeError(
                 "Port 8000 is in use. Close the other server; EchoSpeak will not start a duplicate."

@@ -31,6 +31,14 @@ All project data stays on the local machine. No browser filesystem access or clo
 
 ## Highlights
 
+### Bulk repetition
+
+Choose **Bulk repetition** to practise one non-empty line at a time. Set the
+number of plays, automatic or manual repeat pauses, a separate pause between
+lines and playback speed. Prepare audio once, then start, pause/resume, skip or
+stop without generating again. Saved projects and paused practice positions can
+be reopened. See the [feature guide and test report](docs/bulk-repetition.md).
+
 ### For listening and practice
 
 - Adjustable playback rate and silence gaps
@@ -266,6 +274,7 @@ Detailed design and implementation documentation lives in [`docs/`](docs/):
 - [Packaging and Tauri evaluation](docs/packaging.md)
 - [Phase 6 test and performance report](docs/phase6-report.md)
 - [Release notes](docs/release-notes.md)
+- [Bulk Repetition Mode](docs/bulk-repetition.md)
 
 - [Architecture](docs/architecture.md)
 - [Product requirements](docs/product-requirements.md)

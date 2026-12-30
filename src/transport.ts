@@ -1,5 +1,16 @@
 export type Mode = "end" | "single" | "loop" | "range";
 export type Clip = { id: string; asset?: string; seconds: number };
+export type TransportOptions = {
+  repetitionPauseMs?: (
+    clip: Clip,
+    index: number,
+    rate: number,
+    duration: number,
+  ) => number;
+  linePauseMs?: number;
+  resumeSequence?: boolean;
+  signature?: string;
+};
 export type Phase =
   | "Ready"
   | "Loading"
@@ -28,10 +39,16 @@ export class Transport {
   private deadline = 0;
   private remaining = 0;
   private stall?: number;
+  private epoch = 0;
   private key: string;
   private clips: Clip[];
   notify = () => {};
-  constructor(clips: Clip[], selected: number, project: string) {
+  constructor(
+    clips: Clip[],
+    selected: number,
+    project: string,
+    private options: TransportOptions = {},
+  ) {
     this.clips = clips;
     this.key = "echo.practice." + project;
     this.index = selected;
@@ -39,10 +56,12 @@ export class Transport {
     try {
       const p = JSON.parse(localStorage.getItem(this.key) ?? "null");
       if (!p) return;
+      if (options.resumeSequence && p.signature !== options.signature) return;
       const valid = (n: number, min: number, max: number) =>
         Number.isInteger(n) && n >= min && n <= max;
       if (valid(p.gap, 0, 10000)) this.gap = p.gap;
-      if (valid(p.plays, 1, 10)) this.plays = p.plays;
+      if (valid(p.plays, 1, options.resumeSequence ? 100 : 10))
+        this.plays = p.plays;
       if (Number.isFinite(p.rate) && p.rate >= 0.5 && p.rate <= 1.5)
         this.rate = p.rate;
       if (valid(p.start, 0, this.end) && valid(p.end, p.start, this.end)) {
@@ -52,11 +71,32 @@ export class Transport {
           this.mode = p.mode;
       }
       if (
+        options.resumeSequence &&
+        valid(p.index, 0, clips.length - 1) &&
+        p.id === clips[p.index].id &&
+        p.asset === clips[p.index].asset
+      ) {
+        this.index = p.index;
+        if (valid(p.pass, 1, this.plays)) this.pass = p.pass;
+        if (
+          Number.isFinite(p.remaining) &&
+          p.remaining >= 0 &&
+          p.remaining <= 120000 &&
+          ["Your turn", "Break paused"].includes(p.phase)
+        ) {
+          this.remaining = p.remaining;
+          this.phase = "Break paused";
+        } else if (p.phase === "Finished") this.phase = "Finished";
+        else if (["Playing", "Loading", "Paused"].includes(p.phase))
+          this.phase = "Paused";
+      }
+      if (
         p.asset === this.clip.asset &&
         p.id === this.clip.id &&
         Number.isFinite(p.position) &&
         p.position >= 0 &&
-        p.position < this.duration
+        (p.position < this.duration ||
+          (options.resumeSequence && p.position === this.duration))
       )
         this.position = p.position;
     } catch {
@@ -96,6 +136,15 @@ export class Transport {
           position: time,
           id: this.clip.id,
           asset: this.clip.asset,
+          ...(this.options.resumeSequence
+            ? {
+                index: this.index,
+                pass: this.pass,
+                phase: this.phase,
+                remaining: this.wait,
+                signature: this.options.signature,
+              }
+            : {}),
         }),
       );
     } catch {
@@ -108,6 +157,7 @@ export class Transport {
     this.notify();
   }
   dispose = () => {
+    this.epoch++;
     window.clearTimeout(this.timer);
     window.clearTimeout(this.stall);
     const old = this.media;
@@ -131,6 +181,7 @@ export class Transport {
     }, 20000);
   }
   play() {
+    if (["Your turn", "Playing", "Loading"].includes(this.phase)) return;
     if (this.phase === "Break paused") {
       this.delay(this.remaining);
       return;
@@ -142,7 +193,10 @@ export class Transport {
       this.jump(this.start, true);
       return;
     }
-    if (this.phase === "Finished") this.pass = 1;
+    if (this.phase === "Finished") {
+      if (this.options.resumeSequence) this.jump(0, false);
+      this.pass = 1;
+    }
     this.error = "";
     const asset = this.clip.asset;
     if (!asset) {
@@ -182,9 +236,10 @@ export class Transport {
       };
       a.onended = () => {
         if (live()) {
+          const duration = this.duration;
           this.dispose();
           this.position = this.clip.seconds;
-          this.advance();
+          this.advance(duration);
         }
       };
       a.src = "/api/v1/assets/" + asset;
@@ -227,7 +282,7 @@ export class Transport {
     if (play) this.play();
   }
   stop() {
-    this.jump(this.index, false);
+    this.jump(this.options.resumeSequence ? 0 : this.index, false);
   }
   restart() {
     this.jump(this.index, true);
@@ -255,7 +310,7 @@ export class Transport {
     if (this.media) this.media.playbackRate = n;
     this.update(this.phase);
   }
-  private advance() {
+  private advance(duration: number) {
     if (
       this.mode !== "loop" &&
       this.pass >= this.plays &&
@@ -266,15 +321,28 @@ export class Transport {
       this.update("Finished");
       return;
     }
-    this.delay(this.gap);
+    const repetition = this.mode === "loop" || this.pass < this.plays;
+    const ms = repetition
+      ? (this.options.repetitionPauseMs?.(
+          this.clip,
+          this.index,
+          this.rate,
+          duration,
+        ) ?? this.gap)
+      : (this.options.linePauseMs ?? this.gap);
+    this.delay(ms);
   }
   private delay(ms: number) {
+    window.clearTimeout(this.timer);
+    const epoch = ++this.epoch;
     this.deadline = performance.now() + ms;
     this.update("Your turn");
     this.timer = window.setTimeout(() => {
+      if (epoch !== this.epoch || this.phase !== "Your turn") return;
       if (this.mode === "loop" || this.pass < this.plays) {
         this.position = 0;
         if (this.mode !== "loop") this.pass++;
+        this.phase = "Ready";
         this.play();
       } else
         this.jump(

@@ -1,0 +1,223 @@
+.bulk {
+  margin-top: 24px;
+  border-top: 1px solid #b5c6c1;
+  padding-top: 24px;
+  overflow-wrap: anywhere;
+}
+.bulk-heading h2 {
+  font:
+    30px/1.2 Georgia,
+    serif;
+  text-wrap: balance;
+}
+.bulk-heading p {
+  margin: 8px 0 24px;
+  color: #475956;
+}
+.bulk label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.bulk textarea,
+.bulk select,
+.bulk input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #879492;
+  border-radius: 8px;
+  background: white;
+  color: var(--color-ink);
+}
+.bulk textarea {
+  margin-top: 6px;
+  font:
+    20px/1.6 Georgia,
+    serif;
+  resize: vertical;
+}
+.bulk fieldset:disabled {
+  opacity: 0.8;
+}
+.bulk-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 20px;
+}
+.bulk-hint {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #475956;
+  margin-block: 10px;
+}
+.bulk-error {
+  color: #a12532;
+  margin-block: 12px;
+}
+.bulk-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 16px;
+}
+.bulk button {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  color: var(--color-action);
+  border-radius: 8px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+.bulk button:hover:enabled {
+  background: #e8efeb;
+}
+.bulk button.primary,
+.bulk button.primary:hover:enabled {
+  color: white;
+  background: var(--color-action);
+}
+.bulk button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.bulk-preview-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 24px 0 12px;
+}
+.bulk-preview-heading h3 {
+  font:
+    24px Georgia,
+    serif;
+}
+.bulk-preview-heading span {
+  font-size: 14px;
+  color: #475956;
+}
+.bulk-lines {
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #b5c6c1;
+  border-radius: 10px;
+  background: white;
+}
+.bulk-lines li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.bulk-lines button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  align-items: baseline;
+  border-radius: 0;
+  border-left: 4px solid transparent;
+  border-bottom: 1px solid #e6ebe8;
+  font-weight: 400;
+  gap: 16px;
+}
+.bulk-lines button:disabled {
+  opacity: 1;
+}
+.bulk-lines button[aria-current="true"] {
+  border-left-color: var(--color-action);
+  background: #dcf3ec;
+}
+.bulk-lines button:focus-visible {
+  outline-offset: -4px;
+}
+.bulk-lines [lang] {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  font:
+    19px/1.5 Georgia,
+    serif;
+  color: var(--color-ink);
+}
+.bulk-lines small {
+  color: #475956;
+  font-size: 12px;
+}
+.bulk-number {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.bulk-player {
+  margin-top: 24px;
+  border-block: 1px solid #b5c6c1;
+  padding-block: 20px;
+}
+.bulk-now,
+.bulk-progress > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--color-action);
+  font-size: 14px;
+}
+.bulk-current {
+  font:
+    24px/1.55 Georgia,
+    serif;
+  white-space: pre-wrap;
+  margin: 16px 0;
+}
+.bulk progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--color-action);
+}
+.bulk-progress > div {
+  margin-top: 6px;
+  color: #475956;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-modes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 16px;
+}
+.workspace-modes button {
+  border-bottom: 2px solid transparent;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--color-action);
+}
+.workspace-modes button[aria-pressed="true"] {
+  border-color: var(--color-action);
+  font-weight: 650;
+}
+@media (max-width: 480px) {
+  .bulk-settings {
+    grid-template-columns: 1fr;
+  }
+  .bulk-lines button {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bulk-lines [lang] {
+    flex-basis: calc(100% - 44px);
+  }
+  .bulk-lines small {
+    margin-left: 30px;
+  }
+  .bulk-actions button {
+    flex: 1 1 42%;
+  }
+}

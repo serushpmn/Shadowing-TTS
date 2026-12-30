@@ -1,5 +1,16 @@
 # Verification plan
 
+## Bulk repetition verification
+
+Run the existing commands; `npm.cmd run test:e2e` now includes the two bulk Edge
+flows as well as release regression. `tests/test_bulk.py`, `src/bulk.test.ts` and
+`src/BulkRepetition.test.tsx` cover import limits, settings, generation reuse and
+pause/navigation/resume behavior. For an opt-in real-provider reuse check against
+an already running local engine, run
+`.venv\Scripts\python.exe scripts/check_bulk_live.py`. It uses temporary project
+data and writes docs/bulk-live-check.json. Simulated browser timing and real
+engine evidence remain distinct. See [the full report](bulk-repetition.md).
+
 ## Phase 6 reproducible commands
 
 Run pytest, Ruff, frontend lint/tests and the production build first. Then run

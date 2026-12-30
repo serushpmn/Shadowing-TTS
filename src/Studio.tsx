@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Editor from "./Editor";
+import BulkRepetition from "./BulkRepetition";
 import type { Config } from "./Library";
 import type { components } from "./schema";
 import { Download, AudioLines, RefreshCw } from "lucide-react";
@@ -29,6 +30,9 @@ export default function Studio({ config }: { config?: Config }) {
   const [attempt, retry] = useState(0);
   const [recording, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [mode, setMode] = useState<"studio" | "bulk">(() =>
+    window.location.hash === "#bulk" ? "bulk" : "studio",
+  );
   const [pending, restore] = useState<components["schemas"]["Clip"] | null>(
     null,
   );
@@ -180,6 +184,29 @@ export default function Studio({ config }: { config?: Config }) {
   const url = "/api/v1/assets/" + result?.assetId;
   return (
     <section className="studio my-10" aria-labelledby="speech-title">
+      <nav className="workspace-modes" aria-label="Workspace mode">
+        {(["studio", "bulk"] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={mode === value}
+            disabled={busy}
+            onClick={() => {
+              document.querySelectorAll("audio").forEach((a) => a.pause());
+              setMode(value);
+              window.history.replaceState(
+                null,
+                "",
+                value === "bulk"
+                  ? "#bulk"
+                  : window.location.pathname + window.location.search,
+              );
+            }}
+          >
+            {value === "bulk" ? "Bulk repetition" : "Sentence studio"}
+          </button>
+        ))}
+      </nav>
       <div className="flex items-center justify-between gap-2">
         <h2 id="speech-title" className="font-serif text-3xl">
           Text to speech
@@ -210,7 +237,10 @@ export default function Studio({ config }: { config?: Config }) {
         }}
       >
         <fieldset disabled={busy} className="mt-5 min-w-0">
-          <div className="rounded-xl border border-ink/25 bg-white p-5 focus-within:border-action">
+          <div
+            hidden={mode === "bulk"}
+            className="rounded-xl border border-ink/25 bg-white p-5 focus-within:border-action"
+          >
             <textarea
               lang={language || "de"}
               aria-label="Text to speak"
@@ -330,14 +360,18 @@ export default function Studio({ config }: { config?: Config }) {
               </label>
             )}
           </div>
-          <button
-            disabled={busy || !text.trim() || count > limit || !voice || !caps}
-            title="Record the entire text as one file"
-            className="flex w-full items-center justify-center gap-3 rounded-lg bg-action p-3 font-medium text-white hover:bg-teal-900"
-          >
-            <AudioLines aria-hidden />
-            {recording ? "Generating…" : "Generate audio"}
-          </button>
+          {mode === "studio" && (
+            <button
+              disabled={
+                busy || !text.trim() || count > limit || !voice || !caps
+              }
+              title="Record the entire text as one file"
+              className="flex w-full items-center justify-center gap-3 rounded-lg bg-action p-3 font-medium text-white hover:bg-teal-900"
+            >
+              <AudioLines aria-hidden />
+              {recording ? "Generating…" : "Generate audio"}
+            </button>
+          )}
         </fieldset>
       </form>
       <p className="mt-4 text-sm" role="status">
@@ -348,7 +382,7 @@ export default function Studio({ config }: { config?: Config }) {
           {error}
         </p>
       )}
-      {result && (
+      {result && mode === "studio" && (
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <audio
             aria-label="Recording preview"
@@ -366,22 +400,40 @@ export default function Studio({ config }: { config?: Config }) {
           </a>
         </div>
       )}
-      <Editor
-        config={config}
-        imported={setText}
-        input={{
-          text,
-          providerId: engine,
-          language,
-          voiceId: voice,
-          synthesisRate: rate,
-          format,
-        }}
-        locked={busy}
-        onLock={setEditing}
-        limit={limit}
-        restore={restore}
-      />
+      {mode === "bulk" && (
+        <BulkRepetition
+          input={{
+            text: "",
+            providerId: engine,
+            language,
+            voiceId: voice,
+            synthesisRate: rate,
+            format,
+          }}
+          limit={limit}
+          locked={recording}
+          onLock={setEditing}
+        />
+      )}
+      <div hidden={mode === "bulk"}>
+        <Editor
+          visible={mode === "studio"}
+          config={config}
+          imported={setText}
+          input={{
+            text,
+            providerId: engine,
+            language,
+            voiceId: voice,
+            synthesisRate: rate,
+            format,
+          }}
+          locked={busy}
+          onLock={setEditing}
+          limit={limit}
+          restore={restore}
+        />
+      </div>
     </section>
   );
 }

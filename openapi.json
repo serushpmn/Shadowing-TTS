@@ -941,6 +941,50 @@
         ],
         "title": "Batch"
       },
+      "BulkSettings": {
+        "properties": {
+          "repetitions": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Repetitions",
+            "default": 3
+          },
+          "pauseMode": {
+            "type": "string",
+            "enum": [
+              "automatic",
+              "manual"
+            ],
+            "title": "Pausemode",
+            "default": "automatic"
+          },
+          "manualPauseSeconds": {
+            "type": "number",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Manualpauseseconds",
+            "default": 5
+          },
+          "linePauseSeconds": {
+            "type": "number",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Linepauseseconds",
+            "default": 0
+          },
+          "playbackRate": {
+            "type": "number",
+            "maximum": 1.5,
+            "minimum": 0.5,
+            "title": "Playbackrate",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BulkSettings"
+      },
       "Capabilities": {
         "properties": {
           "formats": {
@@ -1206,6 +1250,15 @@
             "maxLength": 20000,
             "minLength": 1,
             "title": "Text"
+          },
+          "splitMode": {
+            "type": "string",
+            "enum": [
+              "sentences",
+              "lines"
+            ],
+            "title": "Splitmode",
+            "default": "sentences"
           }
         },
         "additionalProperties": false,
@@ -1709,6 +1762,16 @@
               }
             ],
             "title": "Silencems"
+          },
+          "bulk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,

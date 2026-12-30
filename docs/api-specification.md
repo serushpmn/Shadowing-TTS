@@ -1,5 +1,20 @@
 # EchoSpeak HTTP v1
 
+## Bulk repetition extension
+
+POST /projects/analyze accepts optional splitMode (`sentences`, the unchanged
+default, or `lines`). Lines mode ignores whitespace-only LF/CRLF/CR lines and
+preserves each retained line verbatim, storing the full original input. Projects
+keep the existing maximum of 20,000 code points and 500 units. GET /projects adds
+inputMode to summaries (`sentences` or `lines`).
+
+PATCH /projects/{pid} accepts optional bulk:
+{repetitions:1–100,pauseMode:"automatic"|"manual",manualPauseSeconds:0–120,
+linePauseSeconds:0–120,playbackRate:0.5–1.5}. Subfields have documented defaults
+in OpenAPI. Values are strict and finite. Bulk settings are independent of
+ordinary practice settings. Existing generation, asset and session routes are
+reused. See [bulk behavior and validation](bulk-repetition.md).
+
 ## Phase 6 changes
 
 DELETE /projects/{pid} moves a project into Trash and retains files. GET /trash

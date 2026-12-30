@@ -424,6 +424,35 @@ export interface components {
        */
       force: boolean;
     };
+    /** BulkSettings */
+    BulkSettings: {
+      /**
+       * Repetitions
+       * @default 3
+       */
+      repetitions: number;
+      /**
+       * Pausemode
+       * @default automatic
+       * @enum {string}
+       */
+      pauseMode: "automatic" | "manual";
+      /**
+       * Manualpauseseconds
+       * @default 5
+       */
+      manualPauseSeconds: number;
+      /**
+       * Linepauseseconds
+       * @default 0
+       */
+      linePauseSeconds: number;
+      /**
+       * Playbackrate
+       * @default 1
+       */
+      playbackRate: number;
+    };
     /** Capabilities */
     Capabilities: {
       /** Formats */
@@ -508,6 +537,12 @@ export interface components {
     ImportText: {
       /** Text */
       text: string;
+      /**
+       * Splitmode
+       * @default sentences
+       * @enum {string}
+       */
+      splitMode: "sentences" | "lines";
     };
     /** Language */
     Language: {
@@ -707,6 +742,7 @@ export interface components {
       practice?: components["schemas"]["Practice"] | null;
       /** Silencems */
       silenceMs?: number | null;
+      bulk?: components["schemas"]["BulkSettings"] | null;
     };
     /** ValidationError */
     ValidationError: {

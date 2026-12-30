@@ -1,5 +1,16 @@
 # Architecture and operating boundaries
 
+## Bulk repetition extension
+
+Line import and bulk preference validation extend the existing project/API
+services. `lines-1` revisions retain independent line units; ordinary `de-1`
+segmentation remains the default. Generation and audio storage use the existing
+sequential clip pipeline and project-local cache, without duplication for plays.
+An optional transport policy supplies per-line automatic/manual repeat gaps and
+a separate inter-line gap. Resume snapshots preserve the current repetition and
+remaining silence, restoring paused. The normal shadowing transport retains its
+previous policy. See [feature architecture and tests](bulk-repetition.md).
+
 ## Phase 6 implemented hardening
 
 The production launcher reserves loopback port 8000 and an OS lock per data

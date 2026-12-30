@@ -1,3 +1,4 @@
+import re
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -17,6 +18,7 @@ class Strict(BaseModel):
 
 class ImportText(Strict):
     text: str = Field(max_length=settings.max_chars, min_length=1)
+    splitMode: Literal["sentences", "lines"] = "sentences"
 
 
 class Edit(Strict):
@@ -72,7 +74,7 @@ def load(s, pid, version=None):
     rev = s.scalar(
         select(Revision).filter_by(project_id=p.id).order_by(Revision.number.desc())
     )
-    if not rev or rev.splitter_version != "de-1":
+    if not rev or rev.splitter_version not in ("de-1", "lines-1"):
         raise SpeechError("MISSING", 404)
     if version is not None and version != p.version:
         raise SpeechError("STALE", 409)
@@ -96,17 +98,18 @@ def projects():
     with Session() as s:
         s.execute(text("BEGIN"))
         rows = s.execute(
-            select(Project)
+            select(Project, Preferences.options)
             .join(Revision)
+            .join(Preferences, Preferences.project_id == Project.id)
             .where(
                 Revision.number == 1,
-                Revision.splitter_version == "de-1",
+                Revision.splitter_version.in_(["de-1", "lines-1"]),
                 Project.deleted_at.is_(None),
             )
             .order_by(Project.updated_at.desc())
         )
         result = []
-        for (p,) in rows:
+        for p, options in rows:
             _, _, lines = load(s, p.id)
             states = [(audio_info(s, p.id, r) or {}).get("state") for r in lines]
             result.append(
@@ -120,6 +123,7 @@ def projects():
                     "missing": states.count("missing"),
                     "failed": states.count("failed"),
                     "active": bool(active(s, p.id)),
+                    "inputMode": (options or {}).get("inputMode", "sentences"),
                 }
             )
         return result
@@ -166,7 +170,7 @@ def new(value, original=None):
     )
 
 
-def save(s, p, rows):
+def save(s, p, rows, splitter_version="de-1"):
     if (
         not rows
         or len(rows) > 500
@@ -174,7 +178,10 @@ def save(s, p, rows):
     ):
         raise SpeechError("LIMIT", 422)
     rev = Revision(
-        project_id=p.id, number=p.version, language="de-DE", splitter_version="de-1"
+        project_id=p.id,
+        number=p.version,
+        language="de-DE",
+        splitter_version=splitter_version,
     )
     s.add(rev)
     s.flush()
@@ -194,14 +201,24 @@ def analyze(data: ImportText):
         p = Project(title=data.text.strip()[:80], original_text=data.text)
         s.add(p)
         s.flush()
-        s.add(Preferences(project_id=p.id))
-        save(s, p, [new(t, t) for t in segment(data.text)])
+        s.add(Preferences(project_id=p.id, options={"inputMode": data.splitMode}))
+        units = (
+            [line for line in re.split(r"\r\n|\r|\n", data.text) if line.strip()]
+            if data.splitMode == "lines"
+            else segment(data.text)
+        )
+        save(
+            s,
+            p,
+            [new(t, t) for t in units],
+            "lines-1" if data.splitMode == "lines" else "de-1",
+        )
     return read(p.id)
 
 
 def change(pid: UUID, sid: UUID, cmd: Edit):
     with Session.begin() as s:
-        p, _, old = load(s, pid, cmd.version)
+        p, revision, old = load(s, pid, cmd.version)
         if active(s, p.id):
             raise SpeechError("BUSY", 409)
         rows = [
@@ -249,5 +266,5 @@ def change(pid: UUID, sid: UUID, cmd: Edit):
             row.audio = None
             row.updated_at = now()
         p.version += 1
-        save(s, p, rows)
+        save(s, p, rows, revision.splitter_version)
     return read(pid)

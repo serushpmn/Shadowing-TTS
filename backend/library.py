@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from pydantic import Field
 from sqlalchemy import select, text
 
+from .bulk import BulkSettings
 from .db import Asset, Defaults, Preferences, Project, Session, now
 from .editor import Strict, active, load
 from .exports import export
@@ -46,6 +47,7 @@ class Update(Strict):
     voice: VoiceSettings | None = None
     practice: Practice | None = None
     silenceMs: int | None = Field(default=None, ge=0, le=10000)
+    bulk: BulkSettings | None = None
 
 
 class Output(Strict):

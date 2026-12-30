@@ -1,4 +1,19 @@
-# Phase 6 release candidate — 2026-12-30
+# Release notes
+
+## Bulk Repetition Mode — 2026-12-30
+
+Adds line-based input and preview, 1–100 plays per line, automatic/manual repeat
+pauses, independent line pauses, playback speed, current line/repetition,
+overall progress, frozen pause countdown and browser-local paused resume.
+Generation reuses the existing clip worker/cache; repetitions never synthesize
+again. Settings persist in SQLite and saved audio remains usable offline.
+Existing sentence studio and shadowing remain available. No database migration
+or dependency was added. See [usage, tests and limitations](bulk-repetition.md).
+
+Restart the running backend after updating so the extended API and built UI
+are loaded together.
+
+## Phase 6 release candidate — 2026-12-30
 
 Production hardening for local Windows use. This is not a production-ready
 release: see [test report and outstanding gates](phase6-report.md).

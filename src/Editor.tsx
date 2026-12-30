@@ -39,6 +39,7 @@ export default function Editor({
   limit,
   config,
   imported,
+  visible = true,
 }: {
   input: Speech;
   locked: boolean;
@@ -47,6 +48,7 @@ export default function Editor({
   limit: number;
   config?: Config;
   imported: (text: string) => void;
+  visible?: boolean;
 }) {
   const [doc, setDoc] = useState<Doc>();
   const [selected, select] = useState("");
@@ -61,7 +63,7 @@ export default function Editor({
   const [prefs, savePrefs] = useState<Schema["Practice"]>();
   const [saving, report] = useState("");
   const previous = useRef("");
-  const nav = document.getElementById("library-nav");
+  const nav = visible ? document.getElementById("library-nav") : null;
   const [startup] = useState(config?.startup);
   useEffect(() => {
     if (startup === "library")

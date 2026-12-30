@@ -169,7 +169,7 @@ def test_windows_job_stops_descendants(tmp_path):
 
 def test_launcher_smoke(tmp_path):
     result = subprocess.run(
-        [sys.executable, "-m", "backend.launch"],
+        [sys.executable, "-c", "from backend.launch import main; main(port=0)"],
         check=False,
         env={**os.environ, "ECHO_DATA": str(tmp_path), "ECHOSPEAK_CHECK_ONLY": "1"},
         capture_output=True,
@@ -191,7 +191,7 @@ async def start(url, owned):
 launch.OwnedEngine = Owned
 launch.ensure_engine = start
 try:
-    launch.main()
+    launch.main(port=0)
 except KeyboardInterrupt:
     pass
 """
@@ -344,7 +344,7 @@ def test_corrupt_database_launcher_preserves_file(tmp_path):
     database.parent.mkdir(parents=True)
     database.write_bytes(b"corrupt database fixture")
     result = subprocess.run(
-        [sys.executable, "-m", "backend.launch"],
+        [sys.executable, "-c", "from backend.launch import main; main(port=0)"],
         check=False,
         env={**os.environ, "ECHO_DATA": str(folder), "ECHOSPEAK_CHECK_ONLY": "1"},
         capture_output=True,

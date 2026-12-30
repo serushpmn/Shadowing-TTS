@@ -20,6 +20,7 @@ export type Project = {
   missing: number;
   failed: number;
   active: boolean;
+  inputMode?: "sentences" | "lines";
 };
 export function Panel({
   title,

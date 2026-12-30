@@ -1,5 +1,11 @@
 # SQLite logical schema
 
+Bulk Repetition Mode uses `preferences.options.bulk` for validated playback
+settings and `options.inputMode=lines` for line imports. Revisions use the
+`lines-1` splitter tag, retained through manual edits. Original text and per-unit
+rows/assets use existing tables. No migration is needed. Browser resume data is
+not written to SQLite on every media tick; settings and source remain SQLite-backed.
+
 Phase 6 uses the existing projects.deleted_at column for recoverable Trash.
 Restore clears it; permanent purge cascades metadata after file deletion. No
 Phase 6 migration was introduced. A populated 0001→head upgrade, metadata drift
